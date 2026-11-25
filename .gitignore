@@ -5,6 +5,7 @@ __pycache__/
 *.pyo
 *.pyd
 uploads/
+data/
 output_separated/
 unet_out/
 diffusers_out/

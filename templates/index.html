@@ -984,7 +984,7 @@
     </section>
 
     <!-- ====================================================================== -->
-    <!-- SECTION 3: COMPARISON (TAKEN TARGET SIGNATURE vs. EXTRACTED SOURCE)    -->
+    <!-- SECTION 3: COMPARISON (TAKEN TARGET vs. HIGHEST IMZA SIRKUSU MATCH)    -->
     <!-- ====================================================================== -->
     <section id="comparison-section" class="glass-card border-2 border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4 transition">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -992,27 +992,24 @@
           <div class="flex flex-wrap items-center gap-2">
             <span id="cmp-section-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white">Section 3 • Comparison</span>
             <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-scale-balanced text-brand-600"></i> Signature Comparison (Target vs. Source)
+              <i class="fa-solid fa-scale-balanced text-brand-600"></i> Signature Comparison (Target vs. Highest İmza Sirküsü Match)
             </h2>
           </div>
           <p class="text-xs text-slate-500 mt-1">
-            Compare the isolated Target signature (left) against any signature selected in the <b>Extracted Source Signatures Dropdown</b> (right).
-            <span class="font-semibold text-rose-700">0%–70%: Fraud</span> •
-            <span class="font-semibold text-emerald-700">70%–99%: Ideal Genuine Match</span> •
-            <span class="font-semibold text-purple-700">99%–100%: Copy-Pasted / Clone</span>
+            Automatically compares the taken Target signature (left) against all extracted İmza Sirküsü signatures and displays the <b>highest matching result</b> (right).
+            <span class="font-semibold text-rose-700">0%-70%: Fraud</span> •
+            <span class="font-semibold text-emerald-700">70%-99%: Ideal Genuine Match</span> •
+            <span class="font-semibold text-purple-700">99%-100%: Copy-Pasted / Clone</span>
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button type="button" id="btn-cmp-all-sources" disabled class="bg-slate-800 hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-magnifying-glass-chart"></i> Match All Source Signatures
-          </button>
           <button type="button" id="btn-cmp-refresh" disabled class="bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-arrows-rotate"></i> Compare Now
+            <i class="fa-solid fa-arrows-rotate"></i> Re-Compare Highest Match
           </button>
         </div>
       </div>
 
-      <!-- Side-by-Side Picture Comparison: Left = Taken Target Signature | Right = Extracted Source Signatures Dropdown -->
+      <!-- Side-by-Side Picture Comparison: Left = Taken Target Signature | Right = Highest Match from Imza Sirkusu -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
         <!-- LEFT SIDE: Taken Target Signature -->
@@ -1041,36 +1038,29 @@
           </div>
         </div>
 
-        <!-- RIGHT SIDE: Extracted Source Signatures Dropdown (N) -->
+        <!-- RIGHT SIDE: Highest Match from Imza Sirkusu (No Dropdown) -->
         <div class="p-4 rounded-xl border-2 border-brand-200 bg-brand-50/30 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="cmp-st-source-dropdown" class="text-[11px] font-extrabold uppercase tracking-wider text-brand-900 flex items-center gap-1.5">
-              <i class="fa-solid fa-list-check text-brand-600"></i> Extracted Source Signatures Dropdown (<span id="cmp-st-source-count">0</span>)
-            </label>
-            <div class="flex items-center gap-1">
-              <button type="button" id="btn-cmp-src-prev" disabled class="px-2 py-0.5 rounded-md bg-white border border-brand-200 hover:bg-brand-100 text-brand-800 text-[10px] font-bold disabled:opacity-40 transition" title="Previous Source signature">
-                <i class="fa-solid fa-chevron-left"></i>
-              </button>
-              <button type="button" id="btn-cmp-src-next" disabled class="px-2 py-0.5 rounded-md bg-white border border-brand-200 hover:bg-brand-100 text-brand-800 text-[10px] font-bold disabled:opacity-40 transition" title="Next Source signature">
-                <i class="fa-solid fa-chevron-right"></i>
-              </button>
-            </div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-trophy text-brand-600"></i> Highest Match from İmza Sirküsü
+            </span>
+            <span id="cmp-st-source-count-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">0 Source Sigs</span>
           </div>
 
-          <select id="cmp-st-source-dropdown" class="w-full bg-white border-2 border-brand-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-brand-600 shadow-2xs">
-            <option value="">Upload an İmza Sirküsü in Input 1...</option>
-          </select>
+          <div id="cmp-st-best-banner" class="w-full bg-white border border-brand-200 rounded-lg px-3 py-2 text-xs font-bold text-slate-700 truncate shadow-2xs">
+            Waiting for Input 1 (İmza Sirküsü) &amp; Input 2 (Target)...
+          </div>
 
           <div class="relative h-48 rounded-xl border border-brand-200 checkerboard-bg p-3 flex items-center justify-center overflow-hidden">
-            <img id="cmp-st-source-img" src="" alt="Selected Source Signature" class="hidden max-h-full max-w-full object-contain">
+            <img id="cmp-st-source-img" src="" alt="Highest Match Source Signature" class="hidden max-h-full max-w-full object-contain">
             <div id="cmp-st-source-empty" class="text-center text-slate-400 flex flex-col items-center gap-1.5 px-4">
               <i class="fa-solid fa-stamp text-2xl text-slate-300"></i>
-              <span class="text-xs font-medium">Upload an İmza Sirküsü in <b>Input 1</b> to populate this dropdown &amp; preview.</span>
+              <span class="text-xs font-medium">Upload an İmza Sirküsü in <b>Input 1</b> and a Target document in <b>Input 2</b> to show the highest matching signature here.</span>
             </div>
           </div>
 
           <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
-            <span id="cmp-st-source-meta" class="truncate">Waiting for Input 1 Source...</span>
+            <span id="cmp-st-source-meta" class="truncate">Waiting for comparison...</span>
           </div>
         </div>
       </div>
@@ -1080,18 +1070,18 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3.5">
             <div id="cmp-st-pct-badge" class="min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Similarity</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Highest Sim</div>
               <div id="cmp-st-pct" class="text-2xl font-black text-slate-700 leading-tight">--%</div>
             </div>
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span id="cmp-st-verdict-pill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 text-slate-600">Awaiting Both Signatures</span>
                 <span id="cmp-st-loading" class="hidden text-xs font-semibold text-brand-600 flex items-center gap-1.5">
-                  <i class="fa-solid fa-spinner fa-spin"></i> Computing similarity...
+                  <i class="fa-solid fa-spinner fa-spin"></i> Finding highest match across İmza Sirküsü...
                 </span>
               </div>
               <p id="cmp-st-verdict-desc" class="text-xs text-slate-600 mt-1">
-                Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to compute similarity %.
+                Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to find the highest match and compute similarity %.
               </p>
             </div>
           </div>
@@ -1100,9 +1090,9 @@
         <!-- 3-Zone Calibrated Scale Bar (0-70% Fraud | 70-99% Ideal Genuine | 99-100% Copy-Pasted) -->
         <div class="flex flex-col gap-1.5 pt-1">
           <div class="relative w-full h-4 rounded-full overflow-visible border border-slate-300 flex shadow-inner">
-            <div class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-l-full" style="width: 70%" title="0% – 70%: Fraud"></div>
-            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 border-l-2 border-white" style="width: 28%" title="70% – 99%: Ideal Genuine Match"></div>
-            <div class="h-full bg-purple-600 rounded-r-full border-l-2 border-white" style="width: 2%" title="99% – 100%: Copy-Pasted / Clone"></div>
+            <div class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-l-full" style="width: 70%" title="0%-70%: Fraud"></div>
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 border-l-2 border-white" style="width: 28%" title="70%-99%: Ideal Genuine Match"></div>
+            <div class="h-full bg-purple-600 rounded-r-full border-l-2 border-white" style="width: 2%" title="99%-100%: Copy-Pasted / Clone"></div>
 
             <!-- Live Marker Pin -->
             <div id="cmp-st-marker" class="hidden absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500 z-10" style="left: 0%">
@@ -1112,9 +1102,9 @@
             </div>
           </div>
           <div class="flex items-center justify-between text-[10px] font-bold">
-            <span class="text-rose-700"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i> 0% – 70%: Fraud</span>
-            <span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-0.5"></i> 70% – 99%: Ideal Genuine Match</span>
-            <span class="text-purple-700"><i class="fa-solid fa-clone mr-0.5"></i> 99% – 100%: Copy-Pasted</span>
+            <span class="text-rose-700"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i> 0%-70%: Fraud</span>
+            <span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-0.5"></i> 70%-99%: Ideal Genuine Match</span>
+            <span class="text-purple-700"><i class="fa-solid fa-clone mr-0.5"></i> 99%-100%: Copy-Pasted</span>
           </div>
         </div>
 
@@ -1124,7 +1114,7 @@
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase text-slate-600">Aligned Stroke Overlap Diagnostic</span>
               <span class="text-[10px] text-slate-500">
-                <b class="text-rose-600">Red</b>=Target • <b class="text-sky-600">Blue</b>=Source • <b class="text-slate-900">Dark</b>=Matched
+                <b class="text-rose-600">Red</b>=Target • <b class="text-sky-600">Blue</b>=Highest Source Match • <b class="text-slate-900">Dark</b>=Matched
               </span>
             </div>
             <div class="h-28 rounded-lg border border-slate-200 bg-white p-1.5 flex items-center justify-center overflow-hidden">
@@ -1152,25 +1142,16 @@
           </div>
         </div>
 
-        <!-- Copy-Paste Alert Banner (shown when 99%–100%) -->
+        <!-- Copy-Paste Alert Banner (shown when 99%-100%) -->
         <div id="cmp-st-clone-alert" class="hidden p-3 rounded-xl bg-purple-50 border border-purple-300 text-purple-900 text-xs flex items-center gap-2.5">
           <i class="fa-solid fa-clone text-purple-600 text-base"></i>
-          <span><b>COPY-PASTE SUSPECTED (99%–100%):</b> Pixel-level alignment is near-identical. Genuine human signatures naturally vary slightly each time they are signed - check for digital copy-paste or static stamp reuse.</span>
+          <span><b>COPY-PASTE SUSPECTED (99%-100%):</b> Pixel-level alignment is near-identical. Genuine human signatures naturally vary slightly each time they are signed; check for digital copy-paste or static stamp reuse.</span>
         </div>
 
-        <!-- Fraud Alert Banner (shown when 0%–70%) -->
+        <!-- Fraud Alert Banner (shown when 0%-70%) -->
         <div id="cmp-st-fraud-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-center gap-2.5">
           <i class="fa-solid fa-shield-exclamation text-rose-600 text-base"></i>
-          <span><b>FRAUD ALERT (0%–70%):</b> The Target signature does not match this İmza Sirküsü reference. Try switching the Source dropdown or clicking <b>Match All Source Signatures</b> to verify against other authorized signatories.</span>
-        </div>
-
-        <!-- Ranked All-Source Comparison Table (when "Match All Source Signatures" clicked) -->
-        <div id="cmp-st-all-panel" class="hidden p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">All Extracted Source Signatures Ranking (Click any row to inspect)</h5>
-            <button type="button" id="btn-cmp-st-close-all" class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-          </div>
-          <div id="cmp-st-all-list" class="space-y-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+          <span><b>FRAUD ALERT (0%-70%):</b> Even the highest-scoring İmza Sirküsü reference did not match this Target signature above 70%.</span>
         </div>
       </div>
     </section>
@@ -2888,7 +2869,7 @@
     });
 
     // =========================================================================
-    // SECTION 3: TARGET vs. SOURCE SIGNATURE COMPARISON CONTROLLER
+    // SECTION 3: TARGET vs. HIGHEST IMZA SIRKUSU MATCH CONTROLLER
     // =========================================================================
     const cmpTargetSelect = document.getElementById('cmp-st-target-select');
     const cmpTargetImg = document.getElementById('cmp-st-target-img');
@@ -2896,16 +2877,12 @@
     const cmpTargetMeta = document.getElementById('cmp-st-target-meta');
     const cmpTargetBadge = document.getElementById('cmp-st-target-badge');
 
-    const cmpSourceDropdown = document.getElementById('cmp-st-source-dropdown');
-    const cmpSourceCount = document.getElementById('cmp-st-source-count');
+    const cmpSourceCountBadge = document.getElementById('cmp-st-source-count-badge');
+    const cmpBestBanner = document.getElementById('cmp-st-best-banner');
     const cmpSourceImg = document.getElementById('cmp-st-source-img');
     const cmpSourceEmpty = document.getElementById('cmp-st-source-empty');
     const cmpSourceMeta = document.getElementById('cmp-st-source-meta');
-
-    const btnCmpAllSources = document.getElementById('btn-cmp-all-sources');
     const btnCmpRefresh = document.getElementById('btn-cmp-refresh');
-    const btnCmpSrcPrev = document.getElementById('btn-cmp-src-prev');
-    const btnCmpSrcNext = document.getElementById('btn-cmp-src-next');
 
     function hasValidTargetSignature() {
       if (!currentAnalysis || !currentImages || !currentImages.crops) return false;
@@ -2914,17 +2891,12 @@
     }
 
     function hasValidSourceSignature() {
-      return Boolean(sourceSortedSigs.length > 0 && cmpSourceDropdown.value);
+      return Boolean(sourceSortedSigs.length > 0);
     }
 
     function updateComparisonButtonsState() {
       const ready = hasValidTargetSignature() && hasValidSourceSignature();
-      btnCmpAllSources.disabled = !ready;
       btnCmpRefresh.disabled = !ready;
-
-      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
-      btnCmpSrcPrev.disabled = idx <= 0;
-      btnCmpSrcNext.disabled = idx < 0 || idx >= sourceSortedSigs.length - 1;
 
       const cmpCard = document.getElementById('stage-card-compare');
       const cmpNum = document.getElementById('stage-compare-num');
@@ -2953,15 +2925,31 @@
       document.getElementById('cmp-st-pct-badge').className = 'min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200';
       document.getElementById('cmp-st-verdict-pill').textContent = 'Awaiting Both Signatures';
       document.getElementById('cmp-st-verdict-pill').className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 text-slate-600';
-      document.getElementById('cmp-st-verdict-desc').textContent = msg || 'Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to compute similarity %.';
+      document.getElementById('cmp-st-verdict-desc').textContent = msg || 'Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to find the highest match and compute similarity %.';
       document.getElementById('cmp-st-marker').classList.add('hidden');
       document.getElementById('cmp-st-details-row').classList.add('hidden');
       document.getElementById('cmp-st-clone-alert').classList.add('hidden');
       document.getElementById('cmp-st-fraud-alert').classList.add('hidden');
-      document.getElementById('cmp-st-all-panel').classList.add('hidden');
       document.getElementById('cmp-st-result-box').className = 'p-4 rounded-xl border-2 border-slate-200 bg-white shadow-xs flex flex-col gap-3.5 transition';
       document.getElementById('stage-compare-status').textContent = 'Waiting for Source & Target';
       document.getElementById('stage-compare-status').className = 'text-[10px] font-bold text-slate-500';
+    }
+
+    function clearComparisonHighestSourceCard() {
+      cmpSourceImg.classList.add('hidden');
+      cmpSourceImg.src = '';
+      cmpSourceEmpty.classList.remove('hidden');
+      if (sourceSortedSigs.length > 0) {
+        cmpSourceCountBadge.textContent = `${sourceSortedSigs.length} Source Sig${sourceSortedSigs.length === 1 ? '' : 's'} Ready`;
+        cmpSourceCountBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800';
+        cmpBestBanner.textContent = `Ready to find highest match across ${sourceSortedSigs.length} extracted signatures...`;
+        cmpSourceMeta.textContent = 'Upload a Target document in Input 2 to compare.';
+      } else {
+        cmpSourceCountBadge.textContent = '0 Source Sigs';
+        cmpSourceCountBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        cmpBestBanner.textContent = 'Waiting for Input 1 (İmza Sirküsü) & Input 2 (Target)...';
+        cmpSourceMeta.textContent = 'Waiting for comparison...';
+      }
     }
 
     function syncTargetToComparisonSection() {
@@ -2973,6 +2961,7 @@
         cmpTargetMeta.textContent = 'Waiting for Input 2 Target...';
         cmpTargetBadge.textContent = 'Not Uploaded';
         cmpTargetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        clearComparisonHighestSourceCard();
         updateComparisonButtonsState();
         resetComparisonVerdictBox();
         return;
@@ -2986,6 +2975,7 @@
         cmpTargetMeta.textContent = `${currentAnalysis.document_id} - No signature detected`;
         cmpTargetBadge.textContent = 'No Signature';
         cmpTargetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        clearComparisonHighestSourceCard();
         updateComparisonButtonsState();
         resetComparisonVerdictBox('No signature was detected on the Target document.');
         return;
@@ -3006,7 +2996,9 @@
       updateComparisonButtonsState();
 
       if (hasValidSourceSignature()) {
-        runSourceTargetComparison(false);
+        runSourceTargetComparison();
+      } else {
+        clearComparisonHighestSourceCard();
       }
     }
 
@@ -3025,61 +3017,50 @@
       cmpTargetBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
     }
 
-    function syncSourceToComparisonSection(preferredId = null) {
-      cmpSourceCount.textContent = String(sourceSortedSigs.length);
-      cmpSourceDropdown.innerHTML = '';
-
+    function syncSourceToComparisonSection() {
       if (sourceSortedSigs.length === 0) {
-        cmpSourceDropdown.innerHTML = '<option value="">Upload an İmza Sirküsü in Input 1...</option>';
-        cmpSourceImg.classList.add('hidden');
-        cmpSourceEmpty.classList.remove('hidden');
-        cmpSourceMeta.textContent = 'Waiting for Input 1 Source...';
+        clearComparisonHighestSourceCard();
         updateComparisonButtonsState();
         resetComparisonVerdictBox();
         return;
       }
 
-      const prevVal = preferredId || cmpSourceDropdown.value || sourceSelectedSigId;
-      sourceSortedSigs.forEach((sig, idx) => {
-        const opt = document.createElement('option');
-        opt.value = sig.id;
-        const simPct = Math.round((sig.similarity_score || 0) * 100);
-        const fileShort = (sig.source_file || '').replace(/\.[^/.]+$/, '').slice(0, 26);
-        opt.textContent = `${idx + 1}. ${sig.signatory_name} - Specimen #${sig.specimen_index}/3 (P${sig.page_num}, ${simPct}% • ${fileShort})`;
-        cmpSourceDropdown.appendChild(opt);
-      });
-
-      const chosenId = (prevVal && sourceSortedSigs.some(s => s.id === prevVal))
-        ? prevVal
-        : sourceSortedSigs[0].id;
-      cmpSourceDropdown.value = chosenId;
-      updateComparisonSourcePreview(chosenId);
+      clearComparisonHighestSourceCard();
       updateComparisonButtonsState();
 
       if (hasValidTargetSignature()) {
-        runSourceTargetComparison(false);
+        runSourceTargetComparison();
       }
     }
 
-    function updateComparisonSourcePreview(sigId) {
-      const sig = sourceSortedSigs.find(s => s.id === sigId);
-      if (!sig) return;
-      const src = sig.isolated_rgba_b64 || sig.clean_white_b64 || sig.raw_crop_b64 || '';
+    function showHighestSourcePreview(bestMatch) {
+      if (!bestMatch) return;
+      const sig = sourceSortedSigs.find(s => s.id === bestMatch.source_signature_id);
+      const meta = bestMatch.source_meta || {};
+      const src = sig ? (sig.isolated_rgba_b64 || sig.clean_white_b64 || sig.raw_crop_b64 || '') : '';
       if (src) {
         cmpSourceImg.src = src;
         cmpSourceImg.classList.remove('hidden');
         cmpSourceEmpty.classList.add('hidden');
       }
-      const titlePart = sig.signatory_title ? ` (${sig.signatory_title})` : '';
-      cmpSourceMeta.textContent = `${sig.signatory_name}${titlePart} • Specimen #${sig.specimen_index}/3 • Page ${sig.page_num}`;
+      const name = meta.signatory_name || (sig && sig.signatory_name) || 'Signatory';
+      const titlePart = meta.signatory_title ? ` (${meta.signatory_title})` : '';
+      const specIdx = meta.specimen_index || (sig && sig.specimen_index) || 1;
+      const pgNum = meta.page_num || (sig && sig.page_num) || 1;
+      const srcFile = meta.source_file || (sig && sig.source_file) || '';
+      const pctStr = `${Number(bestMatch.similarity_pct ?? 0).toFixed(1)}%`;
+
+      cmpSourceCountBadge.textContent = `Best of ${sourceSortedSigs.length} Sig${sourceSortedSigs.length === 1 ? '' : 's'}`;
+      cmpSourceCountBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-brand-600 text-white';
+      cmpBestBanner.textContent = `${name} - Specimen #${specIdx}/3 (${pctStr} match)`;
+      cmpSourceMeta.textContent = `${name}${titlePart} • Page ${pgNum} • ${srcFile}`;
       updateComparisonButtonsState();
     }
 
-    async function runSourceTargetComparison(scanAll = false) {
+    async function runSourceTargetComparison() {
       if (!hasValidTargetSignature() || !hasValidSourceSignature()) return;
 
       const targetRid = cmpTargetSelect.value || activeRegionId;
-      const sourceId = scanAll ? 'ALL' : cmpSourceDropdown.value;
       const crops = (currentImages && currentImages.crops && currentImages.crops[targetRid]) || {};
 
       document.getElementById('cmp-st-loading').classList.remove('hidden');
@@ -3092,21 +3073,15 @@
             target_region_id: targetRid,
             target_isolated_b64: crops.isolated_png_b64 || '',
             target_white_b64: crops.sig_white_b64 || '',
-            source_signature_id: sourceId
+            source_signature_id: 'ALL'
           })
         });
         const data = await res.json();
         if (data.error) throw new Error(data.error);
 
-        if (data.mode === 'all') {
-          if (data.best_match) {
-            cmpSourceDropdown.value = data.best_match.source_signature_id;
-            updateComparisonSourcePreview(data.best_match.source_signature_id);
-            renderSourceTargetVerdict(data.best_match);
-          }
-          renderAllSourceMatchesTable(data.matches || []);
-        } else {
-          renderSourceTargetVerdict(data.comparison);
+        if (data.best_match) {
+          showHighestSourcePreview(data.best_match);
+          renderSourceTargetVerdict(data.best_match);
         }
       } catch (err) {
         console.error('Source-Target comparison error:', err);
@@ -3134,7 +3109,6 @@
       pctEl.textContent = pctStr;
       desc.textContent = cmp.description || '';
 
-      // Position live pin along the 0–100% 3-zone gauge bar
       marker.classList.remove('hidden');
       marker.style.left = `${Math.max(1, Math.min(99.5, pct))}%`;
 
@@ -3177,74 +3151,12 @@
       document.getElementById('cmp-st-m-tilt').textContent = `${cmp.relative_tilt_deg ?? 0}°`;
     }
 
-    function renderAllSourceMatchesTable(matches) {
-      const panel = document.getElementById('cmp-st-all-panel');
-      const list = document.getElementById('cmp-st-all-list');
-      list.innerHTML = '';
-      panel.classList.remove('hidden');
-
-      matches.forEach((m, idx) => {
-        const meta = m.source_meta || {};
-        const pctStr = `${Number(m.similarity_pct ?? 0).toFixed(1)}%`;
-        const pillCls = m.verdict === 'COPY_PASTED'
-          ? 'bg-purple-100 text-purple-800'
-          : (m.verdict === 'FRAUD' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
-        const pillText = m.verdict === 'COPY_PASTED'
-          ? `COPY-PASTED (${pctStr})`
-          : (m.verdict === 'FRAUD' ? `FRAUD (${pctStr})` : `IDEAL (${pctStr})`);
-
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 flex items-center justify-between gap-2 text-xs transition';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</span>
-            <div class="min-w-0">
-              <div class="font-bold text-slate-800 truncate">${meta.signatory_name || 'Signatory'} <span class="text-slate-400 font-normal">• Specimen #${meta.specimen_index || 1}/3</span></div>
-              <div class="text-[10px] text-slate-500 truncate">${meta.source_file || ''} (Page ${meta.page_num || 1}) • Clone Corr: ${((m.ecc_pixel_corr || 0) * 100).toFixed(1)}%</div>
-            </div>
-          </div>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${pillCls}">${pillText}</span>
-        `;
-        row.addEventListener('click', () => {
-          cmpSourceDropdown.value = m.source_signature_id;
-          updateComparisonSourcePreview(m.source_signature_id);
-          renderSourceTargetVerdict(m);
-        });
-        list.appendChild(row);
-      });
-    }
-
     cmpTargetSelect.addEventListener('change', (e) => {
       updateComparisonTargetPreview(e.target.value);
       updateComparisonButtonsState();
-      if (hasValidSourceSignature()) runSourceTargetComparison(false);
+      if (hasValidSourceSignature()) runSourceTargetComparison();
     });
-    cmpSourceDropdown.addEventListener('change', (e) => {
-      updateComparisonSourcePreview(e.target.value);
-      if (hasValidTargetSignature()) runSourceTargetComparison(false);
-    });
-    btnCmpSrcPrev.addEventListener('click', () => {
-      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
-      if (idx > 0) {
-        cmpSourceDropdown.value = sourceSortedSigs[idx - 1].id;
-        updateComparisonSourcePreview(cmpSourceDropdown.value);
-        if (hasValidTargetSignature()) runSourceTargetComparison(false);
-      }
-    });
-    btnCmpSrcNext.addEventListener('click', () => {
-      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
-      if (idx >= 0 && idx < sourceSortedSigs.length - 1) {
-        cmpSourceDropdown.value = sourceSortedSigs[idx + 1].id;
-        updateComparisonSourcePreview(cmpSourceDropdown.value);
-        if (hasValidTargetSignature()) runSourceTargetComparison(false);
-      }
-    });
-    btnCmpRefresh.addEventListener('click', () => runSourceTargetComparison(false));
-    btnCmpAllSources.addEventListener('click', () => runSourceTargetComparison(true));
-    document.getElementById('btn-cmp-st-close-all').addEventListener('click', () => {
-      document.getElementById('cmp-st-all-panel').classList.add('hidden');
-    });
+    btnCmpRefresh.addEventListener('click', () => runSourceTargetComparison());
 
     // Initialize database on start (keep both Source and Target inputs clean for user upload)
     async function initApp() {
