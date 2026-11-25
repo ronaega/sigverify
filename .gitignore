@@ -1,0 +1,13 @@
+.env
+.env.local
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+uploads/
+output_separated/
+unet_out/
+diffusers_out/
+*.log
+.DS_Store
+Thumbs.db

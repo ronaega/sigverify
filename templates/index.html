@@ -1,0 +1,3263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SigVerify AI - Detection, Signature Isolation & Database Comparison</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .checkerboard-bg {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
+        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-md">
+          <i class="fa-solid fa-file-signature text-xl text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-wide">SigVerify <span class="text-brand-500 font-extrabold">AI</span></h1>
+          <p class="text-xs text-slate-400">Dual-Mode v2 Signature &amp; Stamp Separation (Optical Purity GMM + Monochrome Polar)</p>
+        </div>
+      </div>
+
+      <!-- System Status Badges -->
+      <div class="flex items-center gap-3 text-xs">
+        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300">Pipeline: <b class="text-white">Dual-Mode OpenCV v2 Active</b></span>
+        </div>
+        <div class="hidden bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full items-center gap-2">
+          <span class="text-slate-300">DB: <b class="text-white" id="header-db-count">0 Signatures</b></span>
+        </div>
+        <div class="hidden bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full items-center gap-2">
+          <i class="fa-solid fa-brain text-brand-500"></i>
+          <span class="text-slate-300">Ollama: <b class="text-white">qwen3.8:27b</b></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full flex flex-col gap-5">
+
+    <!-- 3-Stage Workflow Header Strip (Source -> Target -> Comparison) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div id="stage-card-source" onclick="document.getElementById('source-section').scrollIntoView({behavior:'smooth'})" class="cursor-pointer glass-card border-2 border-brand-500 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">1</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">Input 1 • Source</span>
+              <span id="stage-source-status" class="text-[10px] font-bold text-slate-500">Waiting for İmza Sirküsü</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">İmza Sirküsü (3 Repetitive Sigs)</div>
+          </div>
+        </div>
+        <i id="stage-source-icon" class="fa-solid fa-file-signature text-xl text-brand-500"></i>
+      </div>
+
+      <div id="stage-card-target" onclick="document.getElementById('target-section').scrollIntoView({behavior:'smooth'})" class="cursor-pointer glass-card border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div id="stage-target-num" class="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">2</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Input 2 • Target</span>
+              <span id="stage-target-status" class="text-[10px] font-bold text-slate-500">After Source (or run directly)</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Target Document (Take Signature)</div>
+          </div>
+        </div>
+        <i id="stage-target-icon" class="fa-solid fa-file-circle-check text-xl text-slate-400"></i>
+      </div>
+
+      <div id="stage-card-compare" onclick="document.getElementById('comparison-section').scrollIntoView({behavior:'smooth'})" class="cursor-pointer glass-card border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition">
+        <div class="flex items-center gap-3">
+          <div id="stage-compare-num" class="w-9 h-9 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">3</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Section 3 • Compare</span>
+              <span id="stage-compare-status" class="text-[10px] font-bold text-slate-500">Waiting for Source &amp; Target</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Target vs. Source Similarity %</div>
+          </div>
+        </div>
+        <i id="stage-compare-icon" class="fa-solid fa-scale-balanced text-xl text-slate-400"></i>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- INPUT 1: SOURCE (İMZA SİRKÜSÜ - 3 REPETITIVE SIGNATURES EXTRACTOR)      -->
+    <!-- ====================================================================== -->
+    <section id="source-section" class="glass-card border-2 border-brand-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-brand-600 text-white">Input 1 • Source</span>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-stamp text-brand-600"></i> İmza Sirküsü - 3 Repetitive Signature Extractor
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Upload one or more <b>İmza Sirküsü</b> files (PDF, multi-page TIFF, JPEG, PNG). The program automatically scans all pages, finds every signatory with <b>3 repetitive signatures</b> (1, 2, or many per file), cleans each signature, and sorts them into the dropdown below.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-source-clear" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-trash-can text-slate-400"></i> Clear Source
+          </button>
+          <button type="button" id="btn-go-target" class="hidden text-xs font-bold px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition">
+            <span>Proceed to Input 2: Target</span> <i class="fa-solid fa-arrow-down text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-File Source Drag & Drop Zone -->
+      <div id="source-drop-zone" class="border-2 border-dashed border-brand-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition bg-brand-50/40">
+        <input type="file" id="source-file-input" class="hidden" multiple accept="image/jpeg,image/png,image/tiff,.tif,.tiff,image/webp,.jfif,.pdf,application/pdf">
+        <div class="flex items-center justify-center gap-3">
+          <i class="fa-solid fa-folder-open text-2xl text-brand-500"></i>
+          <div class="text-left">
+            <span class="text-sm font-bold text-brand-700 hover:underline">Click to select İmza Sirküsü file(s)</span>
+            <span class="text-xs text-slate-600"> or drag and drop multiple files (PDF, multi-page TIFF, JPEG, PNG)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Source Extraction Progress Banner -->
+      <div id="source-loading-bar" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-3 text-xs text-indigo-900">
+        <i class="fa-solid fa-spinner fa-spin text-lg text-brand-600"></i>
+        <div>
+          <div class="font-bold" id="source-loading-title">Scanning İmza Sirküsü pages for 3 repetitive signatures...</div>
+          <div class="text-[11px] text-indigo-700" id="source-loading-sub">Detecting color &amp; monochrome triplets, cleaning ink, and reading signatory labels.</div>
+        </div>
+      </div>
+
+      <!-- Source Results Panel (Sorted Dropdown + Inspector + 3-Specimen Strip + Annotated Page) -->
+      <div id="source-results-panel" class="hidden flex flex-col gap-4 pt-2 border-t border-slate-200/80">
+
+        <!-- Summary Stats & Per-File Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span id="source-summary-badge" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-extrabold">0 Signatories • 0 Signatures</span>
+            <span id="source-pages-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">0 Files • 0 Pages Scanned</span>
+          </div>
+          <div id="source-file-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Empty State Warning (when 0 triplets found, e.g., Vekaletname) -->
+        <div id="source-empty-alert" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-center gap-2.5">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
+          <span>No 3-repetitive signature groups were found in the uploaded file(s). Please upload an İmza Sirküsü page containing 3 side-by-side repetitive signatures per signatory.</span>
+        </div>
+
+        <!-- Sorted Extracted Signatures Dropdown Bar -->
+        <div id="source-dropdown-workspace" class="hidden flex flex-col gap-4">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+            <div class="lg:col-span-3">
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                <i class="fa-solid fa-arrow-down-a-z text-brand-600 mr-1"></i> Sort Extracted Signatures
+              </label>
+              <select id="source-sort-select" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600">
+                <option value="name_asc" selected>Signatory Name (A &rarr; Z)</option>
+                <option value="doc_order">Document &amp; Page Order</option>
+                <option value="similarity_desc">Highest Triplet Consistency</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-7">
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-brand-800 mb-1">
+                <i class="fa-solid fa-list-check text-brand-600 mr-1"></i> Extracted Source Signatures Dropdown (<span id="source-dropdown-count">0</span>)
+              </label>
+              <select id="source-signature-dropdown" class="w-full bg-white border-2 border-brand-300 rounded-lg px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-brand-600 shadow-2xs">
+              </select>
+            </div>
+
+            <div class="lg:col-span-2 flex items-center gap-1.5">
+              <button type="button" id="btn-source-sig-prev" class="flex-1 py-2 px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition" title="Previous signature">
+                <i class="fa-solid fa-chevron-left"></i> Prev
+              </button>
+              <button type="button" id="btn-source-sig-next" class="flex-1 py-2 px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold disabled:opacity-40 transition" title="Next signature">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Selected Signature Preview + 3-Specimen Row Strip -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <!-- Left: Active Extracted Signature View -->
+            <div class="lg:col-span-5 p-4 rounded-xl border border-brand-200 bg-white shadow-2xs flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900" id="source-sel-name">Signatory</div>
+                  <div class="text-[11px] text-slate-500" id="source-sel-meta">Specimen #1 of 3</div>
+                </div>
+                <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                  <button type="button" id="btn-src-view-trans" class="px-2 py-1 rounded-md bg-brand-600 text-white">Transparent</button>
+                  <button type="button" id="btn-src-view-white" class="px-2 py-1 rounded-md text-slate-600">White BG</button>
+                  <button type="button" id="btn-src-view-raw" class="px-2 py-1 rounded-md text-slate-600">Raw Crop</button>
+                </div>
+              </div>
+
+              <div id="source-sel-canvas" class="h-44 rounded-xl border border-slate-200 checkerboard-bg p-3 flex items-center justify-center overflow-hidden">
+                <img id="source-selected-img" src="" alt="Selected Source Signature" class="max-h-full max-w-full object-contain">
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex flex-wrap items-center gap-1.5" id="source-sel-pills"></div>
+                <a id="btn-source-download" href="#" download="source_signature.png" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-download text-[10px]"></i> Download PNG
+                </a>
+              </div>
+            </div>
+
+            <!-- Right: All 3 Repetitive Specimens of Active Signatory + Annotated Source Page Toggle -->
+            <div class="lg:col-span-7 p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-clone text-brand-600"></i> All 3 Repetitive Specimens (Click any specimen to inspect)
+                </div>
+                <button type="button" id="btn-toggle-source-page" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-brand-400 text-slate-700 flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-eye text-brand-600"></i> <span>Show Annotated Page</span>
+                </button>
+              </div>
+
+              <div id="source-triplet-strip" class="grid grid-cols-3 gap-2.5"></div>
+
+              <!-- Collapsible Annotated Source Page Viewer -->
+              <div id="source-page-preview-box" class="hidden pt-2 border-t border-slate-200 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-slate-700"><i class="fa-solid fa-object-group text-emerald-600 mr-1"></i> Detected 3-Signature Triplet Boxes on Source Page</span>
+                  <select id="source-page-select" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-800"></select>
+                </div>
+                <div class="bg-slate-950 rounded-xl overflow-hidden max-h-[420px] flex items-center justify-center border border-slate-800 p-2">
+                  <img id="source-annotated-page-img" src="" alt="Annotated Source Page" class="max-h-[400px] max-w-full object-contain">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- INPUT 2: TARGET (DOCUMENT TO COMPARE - EXISTING CURRENT PIPELINE)       -->
+    <!-- ====================================================================== -->
+    <section id="target-section" class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm transition">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="target-input-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white">Input 2 • Target</span>
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up text-brand-600"></i> Target Document Ingestion &amp; Engine Mode
+            </h2>
+            <span id="target-stage-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Step 2 (Upload after Source, or run directly)</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">Upload the target document whose signature needs to be separated &amp; prepared for comparison (uses current Dual-Mode OpenCV v2, 2-Ch U-Net, Gemini Neon, Ollama, or YOLOv12 pipeline).</p>
+        </div>
+
+        <!-- Detection & Separation Engine Selector -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex flex-wrap bg-slate-100 border border-slate-200 rounded-xl p-1 text-xs font-bold gap-0.5">
+            <button type="button" id="btn-engine-opencv" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white shadow-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-sliders"></i> OpenCV v2 Dual-Mode
+            </button>
+            <button type="button" id="btn-engine-unet" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-network-wired"></i> 2-Ch U-Net (PyTorch)
+            </button>
+            <button type="button" id="btn-engine-gemini" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-sparkles"></i> Gemini Neon
+            </button>
+            <button type="button" id="btn-engine-ollama" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-brain"></i> Ollama Orchestrator
+            </button>
+            <button type="button" id="btn-engine-yolo" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-microchip"></i> YOLOv12 ROI + v2
+            </button>
+          </div>
+          <button type="button" id="btn-rerun-engine" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-rotate"></i> Re-Run
+          </button>
+        </div>
+      </div>
+
+      <!-- Gemini Neon Settings Bar (shown when Gemini Neon engine is selected) -->
+      <div id="gemini-config-bar" class="hidden mt-3 p-3 rounded-xl bg-fuchsia-50/70 border border-fuchsia-200 flex flex-col gap-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-fuchsia-900"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Gemini Neon (<code class="bg-white/80 px-1 rounded">models/gemini-4-neon</code>) - Multimodal ROI + Dual-Mode Parameterization / Native Image Edit</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-bold uppercase text-fuchsia-800 mb-0.5">Gemini Model</label>
+            <select id="gemini-model-input" class="w-full bg-white border border-fuchsia-200 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-fuchsia-600">
+              <option value="gemini-4-neon" selected>gemini-4-neon (Gemini 4 Neon)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Live Free-Tier)</option>
+              <option value="gemini-3.1-flash-image">gemini-3.1-flash-image (Nano Banana 2)</option>
+              <option value="gemini-nano-banana-2.1">gemini-nano-banana-2.1 (Nano Banana 2.1)</option>
+              <option value="gemini-3-pro-image">gemini-3-pro-image (Nano Banana Pro)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-bold uppercase text-fuchsia-800 mb-0.5">Separation Strategy</label>
+            <select id="gemini-strategy-input" class="w-full bg-white border border-fuchsia-200 rounded-lg px-2 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-fuchsia-600">
+              <option value="vision_opencv" selected>Vision + OpenCV v2 (Zero Hallucination)</option>
+              <option value="image_edit">Native Image Edit (Direct Pixels)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="block text-[10px] font-bold uppercase text-fuchsia-800 mb-0.5">Gemini API Key (optional override)</label>
+            <input type="password" id="gemini-key-input" value="" placeholder="Loaded from .env (paste key to override)" class="w-full bg-white border border-fuchsia-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-fuchsia-600">
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" id="btn-test-gemini" class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-bold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-plug-circle-check"></i> Test Key
+            </button>
+          </div>
+        </div>
+        <div id="gemini-ping-status" class="text-[11px] text-fuchsia-900 flex items-center gap-1.5"></div>
+      </div>
+
+      <!-- 2-Channel PyTorch U-Net Settings Bar (shown when U-Net engine is selected) -->
+      <div id="unet-config-bar" class="hidden mt-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-[11px] font-bold text-emerald-900"><i class="fa-solid fa-layer-group mr-1"></i> Option 1: 2-Channel Independent Sigmoid PyTorch U-Net (<code class="bg-white/80 px-1 rounded">SigStampUNet</code>)</span>
+          <span id="unet-weights-status" class="text-[11px] text-emerald-800">Checking trained U-Net weights (<code class="bg-white/80 px-1 rounded">models/sig_stamp_unet.pt</code>)...</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-44">
+            <label class="block text-[10px] font-bold uppercase text-emerald-800 mb-0.5">Sigmoid Threshold <span id="cfg-unet-threshold-val" class="text-emerald-700">0.50</span></label>
+            <input type="range" id="cfg-unet-threshold" min="0.15" max="0.85" step="0.05" value="0.50" class="w-full accent-emerald-600 cursor-pointer">
+          </div>
+        </div>
+      </div>
+
+      <!-- Ollama Settings Bar (shown when Ollama engine is selected) -->
+      <div id="ollama-config-bar" class="hidden mt-3 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col gap-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-indigo-900"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Part 2: Local LLM Dual-Mode Parameterization (Classifies Mode A/B &amp; Outputs v2 <code class="bg-white/80 px-1 rounded">SeparationConfig</code> JSON)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-[10px] font-bold uppercase text-indigo-800 mb-0.5">Ollama Server Host</label>
+            <input type="text" id="ollama-host-input" value="" placeholder="Loaded from .env (e.g. http://127.0.0.1:11434)" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[10px] font-bold uppercase text-indigo-800 mb-0.5">Ollama Model Name</label>
+            <input type="text" id="ollama-model-input" value="qwen3.8:27b" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-indigo-800 mb-0.5">Bearer Token</label>
+            <input type="password" id="ollama-token-input" value="" placeholder="Loaded from .env" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+          </div>
+          <div class="sm:col-span-2">
+            <button type="button" id="btn-test-ollama" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-2.5 rounded-lg transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-plug-circle-check"></i> Test Host
+            </button>
+          </div>
+        </div>
+        <div id="ollama-ping-status" class="text-[11px] text-indigo-900 flex items-center gap-1.5"></div>
+      </div>
+
+      <!-- Target Signature Scene Configuration (Stamp / Stamp Text / Outer Text / Current Configuration) -->
+      <div id="target-scene-bar" class="mt-3 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 flex flex-col gap-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-indigo-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders text-brand-600"></i> Target Signature Configuration
+            </span>
+            <span id="target-scene-badge" class="text-[10px] bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full font-bold">Current Configuration Active</span>
+          </div>
+          <div class="inline-flex bg-white border border-indigo-200 rounded-lg p-0.5 text-[11px] font-bold">
+            <button type="button" id="btn-scene-current" class="px-2.5 py-1 rounded-md bg-brand-600 text-white shadow-2xs transition">
+              Current Configuration
+            </button>
+            <button type="button" id="btn-scene-custom" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
+              Custom Options
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label for="cfg-stamp-exists" class="block text-[10px] font-extrabold uppercase text-indigo-900 mb-1">
+              <i class="fa-solid fa-stamp text-brand-600 mr-1"></i> Does a Stamp Exist?
+            </label>
+            <select id="cfg-stamp-exists" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="auto" selected>Current Configuration (Auto)</option>
+              <option value="yes">Yes, Stamp Exists</option>
+              <option value="no">No Stamp (Signature Only)</option>
+            </select>
+          </div>
+
+          <div id="wrap-stamp-has-text">
+            <label for="cfg-stamp-has-text" class="block text-[10px] font-extrabold uppercase text-indigo-900 mb-1">
+              <i class="fa-solid fa-font text-brand-600 mr-1"></i> Stamp Consists of Text?
+            </label>
+            <select id="cfg-stamp-has-text" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600 disabled:bg-slate-100 disabled:text-slate-400">
+              <option value="auto" selected>Current Configuration (Auto)</option>
+              <option value="yes">Yes, Stamp Has Text</option>
+              <option value="no">No Text in Stamp (Graphic / Ring Only)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cfg-has-outer-text" class="block text-[10px] font-extrabold uppercase text-indigo-900 mb-1">
+              <i class="fa-solid fa-align-left text-brand-600 mr-1"></i> Outer Text Around Signature?
+            </label>
+            <select id="cfg-has-outer-text" class="w-full bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="auto" selected>Current Configuration (Auto)</option>
+              <option value="yes">Yes, Strip Outer Printed Text</option>
+              <option value="no">No Outer Text Around Signature</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- SeparationConfig v2 Interactive Tuning Bar (Dual-Mode Parameters & Part 4 Quick Fixes) -->
+      <div id="sep-config-bar" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-toggle-sep-cfg" class="font-bold text-slate-700 hover:text-brand-700 flex items-center gap-1.5 transition">
+              <i id="sep-cfg-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+              <span>SeparationConfig v2 Tuning</span>
+            </button>
+            <span id="sep-cfg-badge" class="text-[10px] bg-slate-200/80 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Auto-Route Active</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-swap-purity" title="Signature and stamp swapped in Panel 3 & 4? Toggle sig_is_lowest_purity and re-run" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-[11px] flex items-center gap-1 transition">
+              <i class="fa-solid fa-right-left"></i> Swap Sig / Stamp
+            </button>
+            <button type="button" id="btn-cfg-reset" title="Reset SeparationConfig v2 to guide defaults" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 font-semibold text-[11px] transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div id="sep-config-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 pt-1 border-t border-slate-200/80 items-end">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Scan Mode</label>
+            <select id="cfg-mode" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="auto" selected>Auto-Route</option>
+              <option value="color">Mode A: Color</option>
+              <option value="monochrome">Mode B: Mono</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">GMM Clusters</label>
+            <select id="cfg-n-gmm" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="3" selected>3 (Recommended)</option>
+              <option value="2">2</option>
+              <option value="4">4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Stamp Shape (B)</label>
+            <select id="cfg-stamp-shape" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="auto" selected>Auto</option>
+              <option value="circular">Circular</option>
+              <option value="rectangular">Rectangular</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Max Glyph H (B)</label>
+            <input type="number" id="cfg-max-glyph-height" min="4" max="40" step="1" value="10" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 focus:outline-none focus:border-brand-600">
+          </div>
+          <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer select-none" title="Mode A: Pen has lower blue_purity than stamp">
+            <input type="checkbox" id="cfg-sig-lowest-purity" checked class="accent-brand-600">
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Lowest Purity</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="cfg-remove-black-box" checked class="accent-brand-600">
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Strip Black Box</span>
+          </label>
+          <label class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer select-none">
+            <input type="checkbox" id="cfg-inpaint-intersections" checked class="accent-brand-600">
+            <span class="text-[11px] font-semibold text-slate-700 leading-tight">Inpaint Stamp</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Drag & Drop Zone -->
+      <div class="mt-4 border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-4 text-center cursor-pointer transition bg-slate-50/60" id="drop-zone">
+        <input type="file" id="file-input" class="hidden" accept="image/jpeg,image/png,image/tiff,image/webp,.jfif,.pdf,application/pdf">
+        <div class="flex items-center justify-center gap-3">
+          <i class="fa-solid fa-file-arrow-up text-2xl text-slate-400"></i>
+          <div class="text-left">
+            <span class="text-sm font-semibold text-brand-600 hover:underline">Click to browse</span>
+            <span class="text-xs text-slate-500"> or drag and drop a document image or PDF (JPEG, PNG, TIFF, PDF)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-wrapper" class="hidden flex flex-col gap-5">
+
+      <!-- Visual Workflow Stepper -->
+      <div class="glass-card border border-slate-200 rounded-2xl p-3 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <button class="step-pill flex items-center gap-3 p-3 rounded-xl border text-left transition bg-brand-50 border-brand-300 ring-1 ring-brand-200" data-step="tab-detection">
+            <div class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Step 1: Detection</div>
+              <div class="text-[11px] text-slate-500" id="stepper-det-sub">Locate signatures & seals</div>
+            </div>
+          </button>
+
+          <button class="step-pill flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition" data-step="tab-isolate">
+            <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">2</div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Step 2: Take Signature Alone</div>
+              <div class="text-[11px] text-slate-500">Strip background, stamps & printed labels</div>
+            </div>
+          </button>
+
+          <button class="step-pill hidden" data-step="tab-compare" data-closed="true" style="display: none !important;">
+            <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">3</div>
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Step 3: Compare with Database</div>
+              <div class="text-[11px] text-slate-500">Select signature from DB dropdown</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Verdict & Metadata Header Banner -->
+      <div class="rounded-2xl p-5 shadow-sm border flex flex-col md:flex-row items-start md:items-center justify-between gap-4" id="verdict-banner">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-white shadow" id="verdict-icon-box">
+            <i class="fa-solid fa-shield-halved" id="verdict-icon"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Automated Document Summary</span>
+              <span id="verdict-badge" class="px-2.5 py-0.5 text-[11px] font-extrabold rounded-full uppercase"></span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-0.5" id="doc-title-display">Document Analyzed</h3>
+            <p class="text-xs text-slate-600" id="metadata-subtitle">Loading metadata...</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 max-w-xl justify-end" id="reasons-container"></div>
+      </div>
+
+      <!-- 2-Column Workstation Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Visual Document Viewer (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="glass-card border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-eye text-brand-600"></i> Document Overlay Viewer
+              </h3>
+              <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-medium">
+                <button id="btn-show-annotated" class="px-2.5 py-1 rounded-md bg-white shadow-xs text-brand-700 font-semibold">Annotated</button>
+                <button id="btn-show-original" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Original</button>
+              </div>
+            </div>
+
+            <!-- PDF Page Picker Bar (auto-shown when a PDF document is uploaded) -->
+            <div id="pdf-page-bar" class="hidden mt-2.5 px-2.5 py-2 rounded-xl bg-rose-50/80 border border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 text-rose-800 font-bold">
+                <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                <span id="pdf-page-badge">PDF • Page 1 / 1</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-pdf-prev" type="button" class="px-2 py-1 rounded-lg bg-white border border-rose-200 hover:bg-rose-100 text-rose-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition" title="Previous PDF Page">
+                  <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+                <select id="pdf-page-select" class="bg-white border border-rose-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:border-rose-500">
+                  <option value="1">Page 1</option>
+                </select>
+                <button id="btn-pdf-next" type="button" class="px-2 py-1 rounded-lg bg-white border border-rose-200 hover:bg-rose-100 text-rose-800 font-semibold disabled:opacity-40 disabled:cursor-not-allowed transition" title="Next PDF Page">
+                  <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative bg-slate-950 rounded-xl overflow-hidden mt-3 aspect-[1/1.414] flex items-center justify-center border border-slate-800">
+              <img id="main-doc-image" src="" alt="Document Preview" class="max-h-full max-w-full object-contain">
+              <div id="image-loader" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-white hidden">
+                <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-500 mb-2"></i>
+                <span class="text-xs font-medium">Detecting & Isolating Signatures...</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-600 text-center">
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Signature</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500"></span> Seal / Stamp</div>
+              <div class="flex items-center justify-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Altered Field</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 3 Workflow Steps + Tamper + AI Copilot (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+          <!-- Workstation Tabs Header -->
+          <div class="flex flex-wrap border-b border-slate-200 gap-1.5 bg-slate-200/60 p-1.5 rounded-xl">
+            <button class="tab-btn active flex-1 py-2 px-2.5 text-xs font-bold rounded-lg text-brand-700 bg-white shadow-xs transition whitespace-nowrap" data-tab="tab-detection">
+              <i class="fa-solid fa-crop-simple mr-1"></i> 1. Detection
+            </button>
+            <button class="tab-btn flex-1 py-2 px-2.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition whitespace-nowrap" data-tab="tab-isolate">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 2. Signature Alone
+            </button>
+            <button class="tab-btn hidden" data-tab="tab-compare" style="display: none !important;">
+              <i class="fa-solid fa-scale-balanced mr-1"></i> 3. Compare DB
+            </button>
+            <button class="tab-btn hidden" data-tab="tab-tamper" style="display: none !important;">
+              <i class="fa-solid fa-shield-virus mr-1"></i> 4. Tampering
+            </button>
+            <button class="tab-btn hidden" data-tab="tab-ai" style="display: none !important;">
+              <i class="fa-solid fa-robot text-brand-600"></i> AI Copilot
+            </button>
+          </div>
+
+          <!-- STEP 1: Signature Detection Panel -->
+          <div id="tab-detection" class="tab-content flex flex-col gap-4">
+            <div class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Step 1: Signature Region Detection</h4>
+                  <p class="text-xs text-slate-500">All localized signature blocks on this document. Click any item to isolate the signature alone.</p>
+                </div>
+                <span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-1 rounded-md" id="det-count-badge">0 Detected</span>
+              </div>
+
+              <div id="detection-crops-container" class="flex flex-col gap-3 mt-4">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Neuro-Symbolic 5-Stage Signature & Stamp Separation Panel -->
+          <div id="tab-isolate" class="tab-content hidden flex flex-col gap-4">
+            <div class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Step 2: Dual-Mode v2 Signature &amp; Stamp Separation</h4>
+                  <p class="text-xs text-slate-500">Auto-routes Mode A (Beer-Lambert Optical Purity + 3-Component GMM) &amp; Mode B (Monochrome Geometric Polar Rings) + Telea Inpainting.</p>
+                </div>
+                <button id="btn-go-step3" class="hidden" style="display: none !important;">
+                  <span>Compare with Database</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+
+              <!-- Selector pills for which detected ROI object to view -->
+              <div class="flex flex-wrap items-center gap-2" id="isolate-selector-pills">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- 5-Stage Signature & Stamp Separation Showcase -->
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+                <!-- Left: Extracted ROI & Stamp Layer (4 cols) -->
+                <div class="md:col-span-4 flex flex-col gap-3">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block mb-1.5">Step 1: Detected ROI Crop</span>
+                    <div class="h-24 bg-white rounded-lg border border-slate-200 p-1 flex items-center justify-center overflow-hidden">
+                      <img id="iso-raw-img" src="" class="max-h-full max-w-full object-contain">
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                      <span class="text-[10px] font-bold uppercase text-fuchsia-700">Extracted Stamp Layer</span>
+                      <div class="flex flex-wrap bg-white border border-slate-200 rounded p-0.5 text-[9px] font-bold gap-0.5">
+                        <button id="btn-stamp-rgb" class="px-1.5 py-0.5 rounded bg-fuchsia-600 text-white" title="Pixel-exact stamp on white background with Telea intersection healing">White BG</button>
+                        <button id="btn-stamp-trans" class="px-1.5 py-0.5 rounded text-slate-600" title="Transparent PNG stamp layer">Transparent</button>
+                        <button id="btn-stamp-black" class="px-1.5 py-0.5 rounded text-slate-600" title="Removed achromatic black box / printed lines mask">Black Box</button>
+                        <button id="btn-stamp-mask" class="px-1.5 py-0.5 rounded text-slate-600" title="Binary stamp ink mask">Stamp Mask</button>
+                      </div>
+                    </div>
+                    <div id="iso-stamp-box" class="h-28 bg-white rounded-lg border border-fuchsia-300 p-1 flex items-center justify-center overflow-hidden">
+                      <img id="iso-stamp-img" src="" class="max-h-full max-w-full object-contain">
+                    </div>
+                    <a id="btn-download-stamp" href="#" download="stamp_white_bg.png" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-fuchsia-200 bg-white hover:bg-fuchsia-50 text-fuchsia-800 flex items-center justify-center gap-1.5 transition">
+                      <i class="fa-solid fa-download text-[10px]"></i> Download Stamp PNG
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Right: Extracted Signature Hero Canvas (8 cols) -->
+                <div class="md:col-span-8 p-4 rounded-xl border-2 border-emerald-200 bg-emerald-50/30 flex flex-col justify-between gap-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-scissors text-emerald-600"></i> Extracted Signature Alone (Pixel-Exact)
+                      </span>
+                      <span class="text-[11px] text-slate-500" id="iso-active-label">Selected ROI</span>
+                    </div>
+                    <div class="flex flex-wrap bg-white border border-slate-200 rounded-lg p-0.5 text-[11px] font-semibold gap-0.5">
+                      <button id="btn-iso-transparent" class="px-2 py-1 rounded-md bg-emerald-600 text-white">Transparent PNG</button>
+                      <button id="btn-iso-white" class="px-2 py-1 rounded-md text-slate-600">White BG</button>
+                      <button id="btn-iso-heatmap" class="px-2 py-1 rounded-md text-slate-600">Mode Diagnostics</button>
+                      <button id="btn-iso-dashboard" class="px-2 py-1 rounded-md text-slate-600">2&times;2 Dashboard</button>
+                      <button id="btn-iso-overlay" class="px-2 py-1 rounded-md text-slate-600">ROI Boxes</button>
+                    </div>
+                  </div>
+
+                  <div id="iso-canvas-box" class="h-52 rounded-xl border border-slate-200 checkerboard-bg p-3 flex items-center justify-center overflow-hidden shadow-inner transition-all">
+                    <img id="iso-main-img" src="" class="max-h-full max-w-full object-contain">
+                  </div>
+
+                  <!-- Active SeparationConfig & Ollama Guidance Box -->
+                  <div id="iso-typography-box" class="p-2.5 rounded-lg bg-white/90 border border-emerald-200 text-xs flex flex-col gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-emerald-900 flex items-center gap-1">
+                        <i class="fa-solid fa-layer-group text-emerald-600"></i> Dual-Mode v2 Pipeline
+                      </span>
+                      <span id="iso-traj-status" class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">OpenCV v2 Dual-Mode</span>
+                    </div>
+                    <div id="iso-typo-details" class="text-[11px] text-slate-600 leading-snug">
+                      Step 0 Color/Monochrome auto-routing &rarr; Mode A (Beer-Lambert Optical Purity + 3-Component GMM) or Mode B (Polar Rings + Angular Gap Preservation) + Telea Inpainting.
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <a id="btn-download-isolated" href="#" download="signature_transparent.png" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-download text-slate-500"></i> <span id="btn-download-isolated-label">Download Signature PNG</span>
+                    </a>
+                    <button id="btn-toggle-save-db" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-300 bg-brand-50 hover:bg-brand-100 text-brand-700 flex items-center gap-1.5 transition">
+                      <i class="fa-solid fa-database"></i> Save This Signature to Database
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Collapsible Form: Save Extracted Signature to Database -->
+              <div id="save-db-panel" class="hidden p-4 rounded-xl bg-indigo-50/80 border border-indigo-200 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h5 class="text-xs font-bold text-indigo-900"><i class="fa-solid fa-folder-plus mr-1"></i> Enroll Isolated Signature into Reference Database</h5>
+                  <button id="btn-cancel-save-db" class="text-xs text-slate-500 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input type="text" id="save-db-name" placeholder="Signatory Full Name" class="bg-white border border-indigo-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-600">
+                  <input type="text" id="save-db-role" placeholder="Role / Title (e.g. Director)" class="bg-white border border-indigo-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-600">
+                  <button id="btn-confirm-save-db" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                    Save to Database
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- STEP 3: Compare Against Existing Database Signatures (WITH DROPDOWN) -->
+          <div id="tab-compare" class="tab-content hidden flex flex-col gap-4">
+            <div class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Step 3: Compare Isolated Signature Against Database</h4>
+                  <p class="text-xs text-slate-500">Pick which isolated signature from the document to test, then select any stored signature from our database dropdown.</p>
+                </div>
+                <button id="btn-scan-all-db" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i> Match Against All DB
+                </button>
+              </div>
+
+              <!-- Questioned Signature Selector + Database Dropdown Controls -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- Left Card: Questioned Signature Alone -->
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-600">1. Isolated Signature (Input)</label>
+                  </div>
+                  <select id="questioned-sig-select" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-500">
+                    <!-- Populated dynamically with detected document signatures -->
+                  </select>
+                  <div class="h-28 rounded-lg border border-slate-200 checkerboard-bg p-2 flex items-center justify-center overflow-hidden">
+                    <img id="cmp-questioned-img" src="" class="max-h-full max-w-full object-contain">
+                  </div>
+                </div>
+
+                <!-- Right Card: Existing Signature in Database (Dropdown!) -->
+                <div class="p-3.5 rounded-xl border border-brand-200 bg-brand-50/40 flex flex-col gap-2.5">
+                  <div class="flex items-center justify-between">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-brand-800">2. Signature in Database (Dropdown)</label>
+                    <button id="btn-open-upload-db" class="text-[11px] font-semibold text-brand-700 hover:underline flex items-center gap-1">
+                      <i class="fa-solid fa-plus"></i> Add Ref
+                    </button>
+                  </div>
+                  <select id="db-signature-dropdown" class="w-full bg-white border border-brand-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-brand-600 shadow-2xs">
+                    <!-- Populated dynamically from /api/signatures/db -->
+                  </select>
+                  <div class="h-28 rounded-lg border border-brand-200 checkerboard-bg p-2 flex items-center justify-center overflow-hidden relative">
+                    <img id="cmp-db-img" src="" class="max-h-full max-w-full object-contain">
+                    <span id="cmp-db-meta" class="absolute bottom-1 right-1.5 text-[10px] bg-white/90 px-1.5 py-0.5 rounded border border-slate-200 text-slate-600"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Collapsible Form: Upload New Signature File directly into DB -->
+              <div id="upload-db-panel" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-300 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800"><i class="fa-solid fa-upload mr-1 text-brand-600"></i> Upload New Reference Signature to Database</span>
+                  <button id="btn-close-upload-db" class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="upload-db-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                  <input type="text" id="up-db-name" placeholder="Signatory Name" required class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                  <input type="text" id="up-db-role" placeholder="Role / Dept" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                  <input type="file" id="up-db-file" accept="image/*,.pdf,application/pdf" required class="text-[11px] text-slate-600">
+                  <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Add to DB</button>
+                </form>
+              </div>
+
+              <!-- Live 1-to-1 Comparison Result Banner & Visual Overlay -->
+              <div id="cmp-result-box" class="p-4 rounded-xl border border-slate-200 bg-white shadow-xs flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-slate-800" id="cmp-headline">Select a database signature to compare</div>
+                    <div class="text-[11px] text-slate-500" id="cmp-subline">Calibrated verification thresholds: PASS &ge; 82% | REVIEW 55–82% | FAIL &le; 55%</div>
+                  </div>
+                  <span id="cmp-verdict-pill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 text-slate-600">--</span>
+                </div>
+
+                <!-- Score Meter -->
+                <div class="w-full bg-slate-100 rounded-full h-3.5 overflow-hidden border border-slate-200">
+                  <div id="cmp-score-bar" class="h-full rounded-full transition-all duration-500 bg-slate-400" style="width: 0%"></div>
+                </div>
+
+                <!-- Metrics Row & Overlay Diff -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-1">
+                  <div class="md:col-span-7 flex flex-col gap-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-bold uppercase text-slate-600">Aligned Stroke Overlap Diagnostic</span>
+                      <span class="text-[10px] text-slate-500">
+                        <b class="text-rose-600">Red</b>=Extracted • <b class="text-sky-600">Blue</b>=DB Ref • <b class="text-slate-900">Dark</b>=Overlap
+                      </span>
+                    </div>
+                    <div class="h-28 rounded-lg border border-slate-200 bg-white p-1.5 flex items-center justify-center overflow-hidden">
+                      <img id="cmp-overlay-img" src="" class="max-h-full max-w-full object-contain">
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-5 grid grid-cols-2 gap-2 text-center">
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] text-slate-500">Cosine Sim</div>
+                      <div class="text-sm font-extrabold text-slate-800" id="cmp-metric-cos">--</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] text-slate-500">Stroke IoU</div>
+                      <div class="text-sm font-extrabold text-slate-800" id="cmp-metric-iou">--</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] text-slate-500">Pixel Corr (S_dup)</div>
+                      <div class="text-sm font-extrabold text-slate-800" id="cmp-metric-dup">--</div>
+                    </div>
+                    <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-[10px] text-slate-500">Tilt Delta</div>
+                      <div class="text-sm font-extrabold text-slate-800" id="cmp-metric-angle">--</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Clone Warning (when S_dup >= 0.82) -->
+                <div id="cmp-clone-alert" class="hidden p-2.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-900 text-xs flex items-center gap-2">
+                  <i class="fa-solid fa-clone text-purple-600"></i>
+                  <span><b>COPY_SUSPECTED:</b> Pixel-level alignment correlation is &ge; 82%. Genuine handwriting naturally varies across signings; verify for digital copy-paste or static stamp reuse.</span>
+                </div>
+              </div>
+
+              <!-- Ranked Full Database Search Results (when "Match Against All DB" clicked) -->
+              <div id="cmp-all-results-panel" class="hidden p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Database Search Ranking (Click any row to inspect)</h5>
+                  <button id="btn-close-all-rank" class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="cmp-all-results-list" class="space-y-1.5 max-h-56 overflow-y-auto custom-scroll"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- TAB 4: Copy-Paste & Tampering Detection Panel -->
+          <div id="tab-tamper" class="tab-content hidden flex flex-col gap-4">
+            <div class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800">Duplicate & Document Tamper Forensics (M7-M8)</h4>
+                  <p class="text-xs text-slate-500">Cross-document stroke correlation, text-splicing noise residuals, and metadata consistency checks.</p>
+                </div>
+                <span class="bg-rose-100 text-rose-800 font-bold text-xs px-2.5 py-1 rounded-md" id="tamper-count-badge">0 Alerts</span>
+              </div>
+
+              <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <h5 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-2">
+                  <i class="fa-solid fa-copy text-brand-600"></i> Inter-Document Duplicate Score (S_dup)
+                </h5>
+                <div id="duplicate-metrics-container" class="space-y-2"></div>
+              </div>
+
+              <div class="mt-4" id="tamper-alerts-container"></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: AI Forensic Copilot -->
+          <div id="tab-ai" class="tab-content hidden flex flex-col gap-4">
+            <div class="glass-card border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col h-[560px]">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+                    <i class="fa-solid fa-robot"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-800">Forensic Copilot <span class="text-brand-600 text-xs">(qwen3.8:27b)</span></h4>
+                    <p class="text-[11px] text-slate-500">Ask about detected signatures, database comparison scores, or document tampering</p>
+                  </div>
+                </div>
+                <button id="btn-clear-chat" class="text-xs text-slate-400 hover:text-slate-600" title="Clear chat history">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+
+              <div id="chat-messages" class="flex-1 overflow-y-auto custom-scroll py-3 space-y-3"></div>
+
+              <div class="pt-2 pb-2 flex flex-wrap gap-1.5 border-t border-slate-100">
+                <button class="quick-prompt text-[11px] bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 px-2.5 py-1 rounded-full border border-slate-200 transition">
+                  Explain all detected signatures & comparison scores
+                </button>
+                <button class="quick-prompt text-[11px] bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 px-2.5 py-1 rounded-full border border-slate-200 transition">
+                  Why was this document flagged for REVIEW?
+                </button>
+                <button class="quick-prompt text-[11px] bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 px-2.5 py-1 rounded-full border border-slate-200 transition">
+                  What tampering or copy-paste signs exist?
+                </button>
+              </div>
+
+              <form id="chat-form" class="flex gap-2 items-center mt-1">
+                <input type="text" id="chat-input" placeholder="Ask the Forensic Copilot a question..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-brand-500 focus:bg-white transition">
+                <button type="submit" id="btn-chat-send" class="bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-4 py-2 text-xs font-semibold shadow-xs flex items-center gap-1.5 transition">
+                  <span>Send</span> <i class="fa-solid fa-paper-plane text-[10px]"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- SECTION 3: COMPARISON (TAKEN TARGET SIGNATURE vs. EXTRACTED SOURCE)    -->
+    <!-- ====================================================================== -->
+    <section id="comparison-section" class="glass-card border-2 border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4 transition">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="cmp-section-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white">Section 3 • Comparison</span>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-scale-balanced text-brand-600"></i> Signature Comparison (Target vs. Source)
+            </h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">
+            Compare the isolated Target signature (left) against any signature selected in the <b>Extracted Source Signatures Dropdown</b> (right).
+            <span class="font-semibold text-rose-700">0%–70%: Fraud</span> •
+            <span class="font-semibold text-emerald-700">70%–99%: Ideal Genuine Match</span> •
+            <span class="font-semibold text-purple-700">99%–100%: Copy-Pasted / Clone</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btn-cmp-all-sources" disabled class="bg-slate-800 hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-magnifying-glass-chart"></i> Match All Source Signatures
+          </button>
+          <button type="button" id="btn-cmp-refresh" disabled class="bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-arrows-rotate"></i> Compare Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Picture Comparison: Left = Taken Target Signature | Right = Extracted Source Signatures Dropdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- LEFT SIDE: Taken Target Signature -->
+        <div class="p-4 rounded-xl border-2 border-emerald-200 bg-emerald-50/30 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-crosshairs text-emerald-600"></i> Taken Target Signature
+            </label>
+            <span id="cmp-st-target-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">Not Uploaded</span>
+          </div>
+
+          <select id="cmp-st-target-select" class="w-full bg-white border border-emerald-300 rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-600 shadow-2xs">
+            <option value="">Upload a Target document in Input 2...</option>
+          </select>
+
+          <div class="relative h-48 rounded-xl border border-emerald-200 checkerboard-bg p-3 flex items-center justify-center overflow-hidden">
+            <img id="cmp-st-target-img" src="" alt="Taken Target Signature" class="hidden max-h-full max-w-full object-contain">
+            <div id="cmp-st-target-empty" class="text-center text-slate-400 flex flex-col items-center gap-1.5 px-4">
+              <i class="fa-solid fa-signature text-2xl text-slate-300"></i>
+              <span class="text-xs font-medium">Upload &amp; process a Target document in <b>Input 2</b> to display its taken signature here.</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
+            <span id="cmp-st-target-meta" class="truncate">Waiting for Input 2 Target...</span>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE: Extracted Source Signatures Dropdown (N) -->
+        <div class="p-4 rounded-xl border-2 border-brand-200 bg-brand-50/30 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="cmp-st-source-dropdown" class="text-[11px] font-extrabold uppercase tracking-wider text-brand-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-list-check text-brand-600"></i> Extracted Source Signatures Dropdown (<span id="cmp-st-source-count">0</span>)
+            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" id="btn-cmp-src-prev" disabled class="px-2 py-0.5 rounded-md bg-white border border-brand-200 hover:bg-brand-100 text-brand-800 text-[10px] font-bold disabled:opacity-40 transition" title="Previous Source signature">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button type="button" id="btn-cmp-src-next" disabled class="px-2 py-0.5 rounded-md bg-white border border-brand-200 hover:bg-brand-100 text-brand-800 text-[10px] font-bold disabled:opacity-40 transition" title="Next Source signature">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <select id="cmp-st-source-dropdown" class="w-full bg-white border-2 border-brand-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-brand-600 shadow-2xs">
+            <option value="">Upload an İmza Sirküsü in Input 1...</option>
+          </select>
+
+          <div class="relative h-48 rounded-xl border border-brand-200 checkerboard-bg p-3 flex items-center justify-center overflow-hidden">
+            <img id="cmp-st-source-img" src="" alt="Selected Source Signature" class="hidden max-h-full max-w-full object-contain">
+            <div id="cmp-st-source-empty" class="text-center text-slate-400 flex flex-col items-center gap-1.5 px-4">
+              <i class="fa-solid fa-stamp text-2xl text-slate-300"></i>
+              <span class="text-xs font-medium">Upload an İmza Sirküsü in <b>Input 1</b> to populate this dropdown &amp; preview.</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
+            <span id="cmp-st-source-meta" class="truncate">Waiting for Input 1 Source...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Similarity % Verdict Box & 3-Zone Visual Meter (0-70% Fraud | 70-99% Ideal | 99-100% Copy-Pasted) -->
+      <div id="cmp-st-result-box" class="p-4 rounded-xl border-2 border-slate-200 bg-white shadow-xs flex flex-col gap-3.5 transition">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div id="cmp-st-pct-badge" class="min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Similarity</div>
+              <div id="cmp-st-pct" class="text-2xl font-black text-slate-700 leading-tight">--%</div>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="cmp-st-verdict-pill" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 text-slate-600">Awaiting Both Signatures</span>
+                <span id="cmp-st-loading" class="hidden text-xs font-semibold text-brand-600 flex items-center gap-1.5">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Computing similarity...
+                </span>
+              </div>
+              <p id="cmp-st-verdict-desc" class="text-xs text-slate-600 mt-1">
+                Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to compute similarity %.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Zone Calibrated Scale Bar (0-70% Fraud | 70-99% Ideal Genuine | 99-100% Copy-Pasted) -->
+        <div class="flex flex-col gap-1.5 pt-1">
+          <div class="relative w-full h-4 rounded-full overflow-visible border border-slate-300 flex shadow-inner">
+            <div class="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-l-full" style="width: 70%" title="0% – 70%: Fraud"></div>
+            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 border-l-2 border-white" style="width: 28%" title="70% – 99%: Ideal Genuine Match"></div>
+            <div class="h-full bg-purple-600 rounded-r-full border-l-2 border-white" style="width: 2%" title="99% – 100%: Copy-Pasted / Clone"></div>
+
+            <!-- Live Marker Pin -->
+            <div id="cmp-st-marker" class="hidden absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500 z-10" style="left: 0%">
+              <div class="w-5 h-5 rounded-full bg-slate-900 border-2 border-white shadow-md flex items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-bold">
+            <span class="text-rose-700"><i class="fa-solid fa-triangle-exclamation mr-0.5"></i> 0% – 70%: Fraud</span>
+            <span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-0.5"></i> 70% – 99%: Ideal Genuine Match</span>
+            <span class="text-purple-700"><i class="fa-solid fa-clone mr-0.5"></i> 99% – 100%: Copy-Pasted</span>
+          </div>
+        </div>
+
+        <!-- Aligned Stroke Overlap Diagnostic & Forensic Metrics -->
+        <div id="cmp-st-details-row" class="hidden grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-2 border-t border-slate-100">
+          <div class="md:col-span-7 flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase text-slate-600">Aligned Stroke Overlap Diagnostic</span>
+              <span class="text-[10px] text-slate-500">
+                <b class="text-rose-600">Red</b>=Target • <b class="text-sky-600">Blue</b>=Source • <b class="text-slate-900">Dark</b>=Matched
+              </span>
+            </div>
+            <div class="h-28 rounded-lg border border-slate-200 bg-white p-1.5 flex items-center justify-center overflow-hidden">
+              <img id="cmp-st-overlay-img" src="" alt="Aligned Stroke Overlap" class="max-h-full max-w-full object-contain">
+            </div>
+          </div>
+
+          <div class="md:col-span-5 grid grid-cols-2 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Structural (HOG)</div>
+              <div class="text-sm font-extrabold text-slate-800" id="cmp-st-m-hog">--</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Stroke IoU</div>
+              <div class="text-sm font-extrabold text-slate-800" id="cmp-st-m-iou">--</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Clone Pixel Corr</div>
+              <div class="text-sm font-extrabold text-slate-800" id="cmp-st-m-ecc">--</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="text-[10px] text-slate-500">Tilt Delta</div>
+              <div class="text-sm font-extrabold text-slate-800" id="cmp-st-m-tilt">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Copy-Paste Alert Banner (shown when 99%–100%) -->
+        <div id="cmp-st-clone-alert" class="hidden p-3 rounded-xl bg-purple-50 border border-purple-300 text-purple-900 text-xs flex items-center gap-2.5">
+          <i class="fa-solid fa-clone text-purple-600 text-base"></i>
+          <span><b>COPY-PASTE SUSPECTED (99%–100%):</b> Pixel-level alignment is near-identical. Genuine human signatures naturally vary slightly each time they are signed - check for digital copy-paste or static stamp reuse.</span>
+        </div>
+
+        <!-- Fraud Alert Banner (shown when 0%–70%) -->
+        <div id="cmp-st-fraud-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs flex items-center gap-2.5">
+          <i class="fa-solid fa-shield-exclamation text-rose-600 text-base"></i>
+          <span><b>FRAUD ALERT (0%–70%):</b> The Target signature does not match this İmza Sirküsü reference. Try switching the Source dropdown or clicking <b>Match All Source Signatures</b> to verify against other authorized signatories.</span>
+        </div>
+
+        <!-- Ranked All-Source Comparison Table (when "Match All Source Signatures" clicked) -->
+        <div id="cmp-st-all-panel" class="hidden p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h5 class="text-xs font-bold text-slate-800 uppercase tracking-wider">All Extracted Source Signatures Ranking (Click any row to inspect)</h5>
+            <button type="button" id="btn-cmp-st-close-all" class="text-xs text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="cmp-st-all-list" class="space-y-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentAnalysis = null;
+    let currentImages = null;
+    let databaseSignatures = [];
+    let activeRegionId = null;
+    let isoDisplayMode = 'transparent'; // 'transparent' | 'white' | 'heatmap' | 'dashboard' | 'overlay'
+    let stampDisplayMode = 'rgb'; // 'rgb' | 'transparent' | 'black' | 'mask'
+    let selectedEngineMode = 'neuro_opencv'; // 'neuro_opencv' | 'unet' | 'ollama' | 'yolo_segformer'
+    let userModifiedSepConfig = false;
+    let lastUploadedFile = null;
+    let selectedPdfPage = null;
+    let lastComparisonContext = null;
+    let chatHistory = [];
+
+    const DEFAULT_SEP_CONFIG = {
+      mode: 'auto',
+      n_gmm_components: 3,
+      sig_is_lowest_purity: true,
+      stamp_shape: 'auto',
+      max_glyph_height: 10,
+      remove_black_box: true,
+      inpaint_intersections: true,
+      unet_threshold: 0.50,
+      stamp_exists: 'auto',
+      stamp_has_text: 'auto',
+      has_outer_text: 'auto'
+    };
+
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const resultsWrapper = document.getElementById('results-wrapper');
+    const mainDocImage = document.getElementById('main-doc-image');
+    const imageLoader = document.getElementById('image-loader');
+    const btnEngineOpencv = document.getElementById('btn-engine-opencv');
+    const btnEngineUnet = document.getElementById('btn-engine-unet');
+    const btnEngineGemini = document.getElementById('btn-engine-gemini');
+    const btnEngineOllama = document.getElementById('btn-engine-ollama');
+    const btnEngineYolo = document.getElementById('btn-engine-yolo');
+    const btnRerunEngine = document.getElementById('btn-rerun-engine');
+    const ollamaConfigBar = document.getElementById('ollama-config-bar');
+    const geminiConfigBar = document.getElementById('gemini-config-bar');
+    const unetConfigBar = document.getElementById('unet-config-bar');
+    const sepConfigBar = document.getElementById('sep-config-bar');
+
+    function getSeparationConfigFromUI() {
+      const clampInt = (v, lo, hi, fallback) => {
+        const n = parseInt(v, 10);
+        return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+      };
+      const clampFloat = (v, lo, hi, fallback) => {
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fallback;
+      };
+      const stampExistsVal = document.getElementById('cfg-stamp-exists').value || 'auto';
+      const stampHasTextVal = stampExistsVal === 'no' ? 'no' : (document.getElementById('cfg-stamp-has-text').value || 'auto');
+      const hasOuterTextVal = document.getElementById('cfg-has-outer-text').value || 'auto';
+      return {
+        mode: document.getElementById('cfg-mode').value || 'auto',
+        n_gmm_components: clampInt(document.getElementById('cfg-n-gmm').value, 2, 5, 3),
+        sig_is_lowest_purity: Boolean(document.getElementById('cfg-sig-lowest-purity').checked),
+        stamp_shape: document.getElementById('cfg-stamp-shape').value || 'auto',
+        max_glyph_height: clampInt(document.getElementById('cfg-max-glyph-height').value, 4, 40, 10),
+        remove_black_box: Boolean(document.getElementById('cfg-remove-black-box').checked),
+        inpaint_intersections: Boolean(document.getElementById('cfg-inpaint-intersections').checked),
+        unet_threshold: Number(clampFloat(document.getElementById('cfg-unet-threshold').value, 0.15, 0.85, 0.50).toFixed(2)),
+        stamp_exists: stampExistsVal,
+        stamp_has_text: stampHasTextVal,
+        has_outer_text: hasOuterTextVal
+      };
+    }
+
+    function syncTargetSceneUIState() {
+      const seEl = document.getElementById('cfg-stamp-exists');
+      const shtEl = document.getElementById('cfg-stamp-has-text');
+      const hotEl = document.getElementById('cfg-has-outer-text');
+      const btnCur = document.getElementById('btn-scene-current');
+      const btnCus = document.getElementById('btn-scene-custom');
+      const badge = document.getElementById('target-scene-badge');
+      if (!seEl || !shtEl || !hotEl) return;
+
+      const noStamp = seEl.value === 'no';
+      shtEl.disabled = noStamp;
+      if (noStamp) {
+        shtEl.value = 'no';
+      }
+
+      const isCurrent = (seEl.value === 'auto' && shtEl.value === 'auto' && hotEl.value === 'auto');
+      if (isCurrent) {
+        btnCur.className = 'px-2.5 py-1 rounded-md bg-brand-600 text-white shadow-2xs transition';
+        btnCus.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        badge.textContent = 'Current Configuration Active';
+        badge.className = 'text-[10px] bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full font-bold';
+      } else {
+        btnCur.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
+        btnCus.className = 'px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-2xs transition';
+        const parts = [];
+        parts.push(seEl.value === 'no' ? 'No Stamp' : (seEl.value === 'yes' ? 'Stamp: Yes' : 'Stamp: Auto'));
+        if (seEl.value !== 'no') {
+          parts.push(shtEl.value === 'yes' ? 'Stamp Text: Yes' : (shtEl.value === 'no' ? 'Stamp Text: No' : 'Stamp Text: Auto'));
+        }
+        parts.push(hotEl.value === 'yes' ? 'Outer Text: Strip' : (hotEl.value === 'no' ? 'Outer Text: None' : 'Outer Text: Auto'));
+        badge.textContent = parts.join(' | ');
+        badge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
+      }
+    }
+
+    function applySeparationConfigToUI(cfg, badgeLabel = null) {
+      if (!cfg) return;
+      if (cfg.mode !== undefined) {
+        document.getElementById('cfg-mode').value = String(cfg.mode);
+      }
+      if (cfg.n_gmm_components !== undefined) {
+        document.getElementById('cfg-n-gmm').value = String(cfg.n_gmm_components);
+      }
+      if (cfg.stamp_shape !== undefined) {
+        document.getElementById('cfg-stamp-shape').value = String(cfg.stamp_shape);
+      }
+      if (cfg.max_glyph_height !== undefined) {
+        document.getElementById('cfg-max-glyph-height').value = Math.round(Number(cfg.max_glyph_height));
+      }
+      if (cfg.sig_is_lowest_purity !== undefined) {
+        document.getElementById('cfg-sig-lowest-purity').checked = Boolean(cfg.sig_is_lowest_purity);
+      }
+      if (cfg.remove_black_box !== undefined) {
+        document.getElementById('cfg-remove-black-box').checked = Boolean(cfg.remove_black_box);
+      }
+      if (cfg.inpaint_intersections !== undefined) {
+        document.getElementById('cfg-inpaint-intersections').checked = Boolean(cfg.inpaint_intersections);
+      }
+      if (cfg.stamp_exists !== undefined) {
+        document.getElementById('cfg-stamp-exists').value = String(cfg.stamp_exists);
+      }
+      if (cfg.stamp_has_text !== undefined) {
+        document.getElementById('cfg-stamp-has-text').value = String(cfg.stamp_has_text);
+      }
+      if (cfg.has_outer_text !== undefined) {
+        document.getElementById('cfg-has-outer-text').value = String(cfg.has_outer_text);
+      }
+      syncTargetSceneUIState();
+      if (badgeLabel) {
+        const badge = document.getElementById('sep-cfg-badge');
+        if (badge) badge.textContent = badgeLabel;
+      }
+    }
+
+    function markConfigCustomized() {
+      userModifiedSepConfig = true;
+      const badge = document.getElementById('sep-cfg-badge');
+      if (badge) {
+        badge.textContent = 'Custom Overrides';
+        badge.className = 'text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold';
+      }
+      if (lastUploadedFile) {
+        btnRerunEngine.classList.remove('hidden');
+      }
+    }
+
+    [
+      'cfg-mode', 'cfg-n-gmm', 'cfg-stamp-shape', 'cfg-max-glyph-height',
+      'cfg-sig-lowest-purity', 'cfg-remove-black-box', 'cfg-inpaint-intersections'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', markConfigCustomized);
+        el.addEventListener('change', markConfigCustomized);
+      }
+    });
+
+    ['cfg-stamp-exists', 'cfg-stamp-has-text', 'cfg-has-outer-text'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', () => {
+          syncTargetSceneUIState();
+          markConfigCustomized();
+          if (lastUploadedFile) {
+            analyzeDocument({ file: lastUploadedFile });
+          }
+        });
+      }
+    });
+
+    document.getElementById('btn-scene-current').addEventListener('click', () => {
+      document.getElementById('cfg-stamp-exists').value = 'auto';
+      document.getElementById('cfg-stamp-has-text').value = 'auto';
+      document.getElementById('cfg-has-outer-text').value = 'auto';
+      syncTargetSceneUIState();
+      if (lastUploadedFile) {
+        analyzeDocument({ file: lastUploadedFile });
+      }
+    });
+
+    document.getElementById('btn-scene-custom').addEventListener('click', () => {
+      const seEl = document.getElementById('cfg-stamp-exists');
+      const hotEl = document.getElementById('cfg-has-outer-text');
+      if (seEl.value === 'auto' && hotEl.value === 'auto') {
+        seEl.value = 'no';
+        hotEl.value = 'yes';
+      }
+      syncTargetSceneUIState();
+      markConfigCustomized();
+      if (lastUploadedFile) {
+        analyzeDocument({ file: lastUploadedFile });
+      }
+    });
+
+    document.getElementById('btn-toggle-sep-cfg').addEventListener('click', () => {
+      const grid = document.getElementById('sep-config-grid');
+      const chev = document.getElementById('sep-cfg-chevron');
+      grid.classList.toggle('hidden');
+      chev.className = grid.classList.contains('hidden')
+        ? 'fa-solid fa-chevron-right text-[10px] text-slate-400'
+        : 'fa-solid fa-chevron-down text-[10px] text-slate-400';
+    });
+
+    document.getElementById('btn-swap-purity').addEventListener('click', () => {
+      const chk = document.getElementById('cfg-sig-lowest-purity');
+      chk.checked = !chk.checked;
+      markConfigCustomized();
+      if (lastUploadedFile) {
+        analyzeDocument({ file: lastUploadedFile });
+      }
+    });
+
+    document.getElementById('btn-cfg-reset').addEventListener('click', () => {
+      userModifiedSepConfig = false;
+      applySeparationConfigToUI(DEFAULT_SEP_CONFIG, 'Auto-Route Active');
+      const badge = document.getElementById('sep-cfg-badge');
+      if (badge) badge.className = 'text-[10px] bg-slate-200/80 text-slate-600 px-2 py-0.5 rounded-full font-semibold';
+      if (lastUploadedFile) {
+        analyzeDocument({ file: lastUploadedFile });
+      }
+    });
+
+    async function testOllamaConnection() {
+      const statusEl = document.getElementById('ollama-ping-status');
+      if (!statusEl) return;
+      statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-indigo-600"></i> <span>Checking Ollama connection...</span>`;
+      try {
+        const res = await fetch('/api/ollama/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ollama_host: document.getElementById('ollama-host-input').value.trim(),
+            ollama_model: document.getElementById('ollama-model-input').value.trim(),
+            ollama_token: document.getElementById('ollama-token-input').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const modelsList = (data.models && data.models.length) ? ` • Available models: <b>${data.models.join(', ')}</b>` : '';
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> <span class="text-emerald-800 font-semibold">${data.message}</span>${modelsList}`;
+        } else {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> <span class="text-rose-700 font-semibold">${data.message}</span>`;
+        }
+      } catch (e) {
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> <span class="text-rose-700 font-semibold">Ping error: ${e.message}</span>`;
+      }
+    }
+
+    async function checkUnetStatus() {
+      const el = document.getElementById('unet-weights-status');
+      if (!el) return;
+      try {
+        const res = await fetch('/api/unet/status');
+        const data = await res.json();
+        if (data.available) {
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span><b class="text-emerald-900">Ready:</b> <code class="bg-white/80 px-1 rounded">models/sig_stamp_unet.pt</code> (${data.size_mb} MB) &middot; Independent 2-channel sigmoid preserves overlapping ink on both layers.`;
+        } else {
+          el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span><b class="text-amber-900">Not trained yet:</b> Run <code class="bg-white/80 px-1 rounded">python train_and_separate_unet.py --train</code> (falls back to OpenCV v2 until weights exist).`;
+        }
+      } catch (e) {
+        el.textContent = 'Could not check U-Net weight status.';
+      }
+    }
+
+    document.getElementById('cfg-unet-threshold').addEventListener('input', (e) => {
+      document.getElementById('cfg-unet-threshold-val').textContent = Number(e.target.value).toFixed(2);
+      markConfigCustomized();
+    });
+
+    async function testGeminiConnection() {
+      const statusEl = document.getElementById('gemini-ping-status');
+      if (!statusEl) return;
+      statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-fuchsia-600"></i> <span>Verifying Gemini Neon API key...</span>`;
+      try {
+        const res = await fetch('/api/gemini/ping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gemini_api_key: document.getElementById('gemini-key-input').value.trim(),
+            gemini_model: document.getElementById('gemini-model-input').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const sampleModels = (data.models || []).slice(0, 6).join(', ');
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> <span class="text-emerald-800 font-semibold">${data.message}</span>${sampleModels ? ` &middot; <b>${sampleModels}</b>` : ''}`;
+        } else {
+          statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> <span class="text-rose-700 font-semibold">${data.message}</span>`;
+        }
+      } catch (e) {
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> <span class="text-rose-700 font-semibold">Ping error: ${e.message}</span>`;
+      }
+    }
+
+    function setEngineMode(mode) {
+      selectedEngineMode = mode;
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 flex items-center gap-1.5 transition';
+      btnEngineOpencv.className = inactiveCls;
+      btnEngineUnet.className = inactiveCls;
+      btnEngineGemini.className = inactiveCls;
+      btnEngineOllama.className = inactiveCls;
+      btnEngineYolo.className = inactiveCls;
+
+      ollamaConfigBar.classList.add('hidden');
+      geminiConfigBar.classList.add('hidden');
+      unetConfigBar.classList.add('hidden');
+
+      if (mode === 'unet') {
+        btnEngineUnet.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white shadow-xs flex items-center gap-1.5 transition';
+        unetConfigBar.classList.remove('hidden');
+        checkUnetStatus();
+      } else if (mode === 'gemini_neon') {
+        btnEngineGemini.className = 'px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white shadow-xs flex items-center gap-1.5 transition';
+        geminiConfigBar.classList.remove('hidden');
+        userModifiedSepConfig = false; // Allow Gemini Neon JSON to drive SeparationConfig on switch
+        testGeminiConnection();
+      } else if (mode === 'ollama') {
+        btnEngineOllama.className = 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white shadow-xs flex items-center gap-1.5 transition';
+        ollamaConfigBar.classList.remove('hidden');
+        userModifiedSepConfig = false; // Allow Ollama JSON to drive SeparationConfig on switch
+        testOllamaConnection();
+      } else if (mode === 'yolo_segformer') {
+        btnEngineYolo.className = 'px-3 py-1.5 rounded-lg bg-slate-800 text-white shadow-xs flex items-center gap-1.5 transition';
+      } else {
+        btnEngineOpencv.className = 'px-3 py-1.5 rounded-lg bg-brand-600 text-white shadow-xs flex items-center gap-1.5 transition';
+      }
+      if (lastUploadedFile) {
+        btnRerunEngine.classList.remove('hidden');
+      }
+    }
+
+    btnEngineOpencv.addEventListener('click', () => setEngineMode('neuro_opencv'));
+    btnEngineUnet.addEventListener('click', () => setEngineMode('unet'));
+    btnEngineGemini.addEventListener('click', () => setEngineMode('gemini_neon'));
+    btnEngineOllama.addEventListener('click', () => setEngineMode('ollama'));
+    btnEngineYolo.addEventListener('click', () => setEngineMode('yolo_segformer'));
+    document.getElementById('btn-test-gemini').addEventListener('click', testGeminiConnection);
+    document.getElementById('btn-test-ollama').addEventListener('click', testOllamaConnection);
+    btnRerunEngine.addEventListener('click', () => {
+      if (lastUploadedFile) {
+        analyzeDocument({ file: lastUploadedFile });
+      }
+    });
+
+    const CLOSED_TABS = new Set(['tab-compare', 'tab-tamper', 'tab-ai']);
+
+    function activateTab(tabId) {
+      if (CLOSED_TABS.has(tabId)) return;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active', 'bg-white', 'text-brand-700', 'shadow-xs');
+        b.classList.add('text-slate-600');
+        if (b.getAttribute('data-tab') === tabId) {
+          b.classList.add('active', 'bg-white', 'text-brand-700', 'shadow-xs');
+          b.classList.remove('text-slate-600');
+        }
+      });
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+      const targetTab = document.getElementById(tabId);
+      if (targetTab) targetTab.classList.remove('hidden');
+
+      // Sync Stepper Highlight
+      document.querySelectorAll('.step-pill').forEach(pill => {
+        if (pill.getAttribute('data-closed') === 'true') return;
+        const badge = pill.querySelector('div:first-child');
+        if (pill.getAttribute('data-step') === tabId) {
+          pill.className = 'step-pill flex items-center gap-3 p-3 rounded-xl border text-left transition bg-brand-50 border-brand-300 ring-1 ring-brand-200';
+          badge.className = 'w-8 h-8 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0';
+        } else {
+          pill.className = 'step-pill flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-left transition';
+          badge.className = 'w-8 h-8 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0';
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tab')));
+    });
+    document.querySelectorAll('.step-pill').forEach(pill => {
+      pill.addEventListener('click', () => activateTab(pill.getAttribute('data-step')));
+    });
+
+    // View Toggle (Annotated vs Original)
+    const btnAnnotated = document.getElementById('btn-show-annotated');
+    const btnOriginal = document.getElementById('btn-show-original');
+    btnAnnotated.addEventListener('click', () => {
+      if (currentImages && currentImages.annotated_b64) {
+        mainDocImage.src = currentImages.annotated_b64;
+        btnAnnotated.classList.add('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+        btnOriginal.classList.remove('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+      }
+    });
+    btnOriginal.addEventListener('click', () => {
+      if (currentImages && currentImages.original_b64) {
+        mainDocImage.src = currentImages.original_b64;
+        btnOriginal.classList.add('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+        btnAnnotated.classList.remove('bg-white', 'text-brand-700', 'shadow-xs', 'font-semibold');
+      }
+    });
+
+    function populateDatabaseDropdown(selectedId = null) {
+      document.getElementById('header-db-count').textContent = `${databaseSignatures.length} Signatures`;
+      const dd = document.getElementById('db-signature-dropdown');
+      const prevVal = selectedId || dd.value;
+      dd.innerHTML = '';
+
+      if (databaseSignatures.length === 0) {
+        dd.innerHTML = '<option value="">No signatures in database</option>';
+        return;
+      }
+
+      databaseSignatures.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.label;
+        dd.appendChild(opt);
+      });
+
+      if (prevVal && databaseSignatures.some(s => s.id === prevVal)) {
+        dd.value = prevVal;
+      } else {
+        dd.value = databaseSignatures[0].id;
+      }
+      updateDbPreviewCard();
+    }
+
+    function updateDbPreviewCard() {
+      const dd = document.getElementById('db-signature-dropdown');
+      const entry = databaseSignatures.find(s => s.id === dd.value);
+      const imgEl = document.getElementById('cmp-db-img');
+      const metaEl = document.getElementById('cmp-db-meta');
+      if (entry) {
+        imgEl.src = entry.isolated_png_b64 || entry.clean_b64 || entry.raw_b64 || '';
+        metaEl.textContent = `${entry.role} • ${entry.source}`;
+      } else {
+        imgEl.src = '';
+        metaEl.textContent = '';
+      }
+    }
+
+    // Dropzone Events
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        selectedPdfPage = null;
+        analyzeDocument({ file: e.target.files[0], pdf_page: null });
+      }
+    });
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('border-brand-500', 'bg-indigo-50/50');
+    });
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('border-brand-500', 'bg-indigo-50/50');
+    });
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('border-brand-500', 'bg-indigo-50/50');
+      if (e.dataTransfer.files.length > 0) {
+        selectedPdfPage = null;
+        analyzeDocument({ file: e.dataTransfer.files[0], pdf_page: null });
+      }
+    });
+
+    // PDF Page Picker Events
+    document.getElementById('pdf-page-select').addEventListener('change', (e) => {
+      const pg = parseInt(e.target.value, 10);
+      if (Number.isFinite(pg) && pg >= 1 && lastUploadedFile) {
+        selectedPdfPage = pg;
+        analyzeDocument({ file: lastUploadedFile, pdf_page: pg });
+      }
+    });
+    document.getElementById('btn-pdf-prev').addEventListener('click', () => {
+      const info = currentAnalysis && currentAnalysis.pdf_info;
+      if (!info || !info.is_pdf || !lastUploadedFile) return;
+      const targetPg = Math.max(1, (info.selected_page || 1) - 1);
+      if (targetPg !== info.selected_page) {
+        selectedPdfPage = targetPg;
+        analyzeDocument({ file: lastUploadedFile, pdf_page: targetPg });
+      }
+    });
+    document.getElementById('btn-pdf-next').addEventListener('click', () => {
+      const info = currentAnalysis && currentAnalysis.pdf_info;
+      if (!info || !info.is_pdf || !lastUploadedFile) return;
+      const targetPg = Math.min(info.page_count || 1, (info.selected_page || 1) + 1);
+      if (targetPg !== info.selected_page) {
+        selectedPdfPage = targetPg;
+        analyzeDocument({ file: lastUploadedFile, pdf_page: targetPg });
+      }
+    });
+
+    async function analyzeDocument({ sample_id, file, pdf_page = undefined }) {
+      if (sample_id) {
+        selectedPdfPage = null;
+      }
+      if (pdf_page !== undefined) {
+        selectedPdfPage = pdf_page;
+      }
+      if (file) {
+        lastUploadedFile = file;
+        btnRerunEngine.classList.remove('hidden');
+      }
+      imageLoader.classList.remove('hidden');
+      resultsWrapper.classList.remove('hidden');
+
+      const formData = new FormData();
+      if (sample_id) formData.append('sample_id', sample_id);
+      if (file) formData.append('file', file);
+      if (selectedPdfPage !== null && Number.isFinite(Number(selectedPdfPage))) {
+        formData.append('pdf_page', String(selectedPdfPage));
+      }
+      formData.append('engine_mode', selectedEngineMode);
+
+      // In Ollama / Gemini Neon mode without manual overrides, let the VLM's JSON SeparationConfig drive OpenCV.
+      // Otherwise send the UI SeparationConfig parameters.
+      if ((selectedEngineMode !== 'ollama' && selectedEngineMode !== 'gemini_neon') || userModifiedSepConfig) {
+        formData.append('separation_config', JSON.stringify(getSeparationConfigFromUI()));
+      }
+
+      if (selectedEngineMode === 'gemini_neon') {
+        formData.append('gemini_model', document.getElementById('gemini-model-input').value.trim());
+        formData.append('gemini_strategy', document.getElementById('gemini-strategy-input').value.trim());
+        const gKey = document.getElementById('gemini-key-input').value.trim();
+        if (gKey) formData.append('gemini_api_key', gKey);
+      }
+
+      if (selectedEngineMode === 'ollama') {
+        formData.append('ollama_host', document.getElementById('ollama-host-input').value.trim());
+        formData.append('ollama_model', document.getElementById('ollama-model-input').value.trim());
+        formData.append('ollama_token', document.getElementById('ollama-token-input').value.trim());
+      }
+
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        currentAnalysis = data.analysis;
+        currentImages = data.images;
+        if (data.database_signatures) {
+          databaseSignatures = data.database_signatures;
+        }
+        renderResults(data);
+      } catch (err) {
+        alert('Analysis error: ' + err.message);
+      } finally {
+        imageLoader.classList.add('hidden');
+      }
+    }
+
+    function selectRegionForStep2(regionId, jumpToStep = null) {
+      if (!currentAnalysis || !currentImages) return;
+      const sigRegions = currentAnalysis.regions.filter(r => r.class === 'signature');
+      const reg = sigRegions.find(r => r.region_id === regionId) || sigRegions[0];
+      if (!reg) return;
+      activeRegionId = reg.region_id;
+
+      // Update Step 2 pills
+      document.querySelectorAll('.iso-pill').forEach(p => {
+        if (p.getAttribute('data-rid') === activeRegionId) {
+          p.className = 'iso-pill text-xs px-3 py-1.5 rounded-lg border font-bold bg-emerald-600 text-white border-emerald-700 shadow-2xs transition';
+        } else {
+          p.className = 'iso-pill text-xs px-3 py-1.5 rounded-lg border font-medium bg-white text-slate-700 border-slate-300 hover:bg-slate-50 transition';
+        }
+      });
+
+      const crops = (currentImages.crops && currentImages.crops[activeRegionId]) || {};
+      document.getElementById('iso-active-label').textContent = `${reg.claimed_role || 'Signature & Stamp ROI'} (${reg.signatory_name || 'roi_0'})`;
+      document.getElementById('iso-raw-img').src = crops.raw_crop_b64 || '';
+      updateStampDisplayImage(crops);
+      updateIsoDisplayImage(crops);
+
+      // Sync actual config_used back into UI controls when not manually overridden
+      if (crops.config_used && !userModifiedSepConfig) {
+        const badgeText = (crops.engine_mode === 'ollama' && crops.ollama_guidance && !crops.ollama_guidance.fallback)
+          ? 'Ollama Parameterized'
+          : 'Defaults Active';
+        applySeparationConfigToUI(crops.config_used, badgeText);
+      }
+
+      const typoBox = document.getElementById('iso-typo-details');
+      const statusBadge = document.getElementById('iso-traj-status');
+      if (typoBox) {
+        const cfg = crops.config_used || getSeparationConfigFromUI();
+        const modeLabel = crops.mode_label || 'MODE A: COLOR';
+        const colorPct = ((Number(crops.color_ratio ?? 0)) * 100).toFixed(1);
+        const modePill = modeLabel.includes('MONO')
+          ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 text-white font-bold text-[10px] mr-1">${modeLabel} (color_ratio=${colorPct}%)</span>`
+          : `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-600 text-white font-bold text-[10px] mr-1">${modeLabel} (color_ratio=${colorPct}%)</span>`;
+
+        const cfgSummary = `<div class="mt-1 text-[10px] font-mono text-slate-600 bg-slate-50 border border-slate-200 rounded px-2 py-1">` +
+          `mode=${cfg.mode ?? 'auto'} &middot; ` +
+          `gmm_k=${cfg.n_gmm_components ?? 3} &middot; ` +
+          `lowest_purity=${cfg.sig_is_lowest_purity !== false ? 'true' : 'false'} &middot; ` +
+          `shape=${cfg.stamp_shape ?? 'auto'} &middot; ` +
+          `glyph_h=${cfg.max_glyph_height ?? 10}px &middot; ` +
+          `strip_box=${cfg.remove_black_box !== false ? 'true' : 'false'} &middot; ` +
+          `inpaint=${cfg.inpaint_intersections !== false ? 'true' : 'false'}` +
+          `</div>`;
+
+        if (crops.engine_used === 'unet') {
+          const ovPx = Number(crops.overlap_px ?? 0);
+          if (statusBadge) {
+            statusBadge.textContent = `2-Ch PyTorch U-Net (base=${cfg.unet_base ?? 32})`;
+            statusBadge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
+          }
+          const unetPill = `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px] mr-1">${modeLabel}</span>`;
+          const unetSummary = `<div class="mt-1 text-[10px] font-mono text-slate-600 bg-slate-50 border border-slate-200 rounded px-2 py-1">` +
+            `threshold=${Number(cfg.unet_threshold ?? 0.50).toFixed(2)} &middot; ` +
+            `simultaneous_overlap_px=${ovPx} (Magenta in Mode Diagnostics) &middot; ` +
+            `zero_hallucination=true` +
+            `</div>`;
+          typoBox.innerHTML = `<div>${unetPill}Independent 2-channel sigmoid masks preserve crossing strokes on BOTH signature and stamp layers simultaneously.</div>${unetSummary}`;
+        } else if (crops.engine_mode === 'gemini_neon' || crops.engine_used === 'gemini_neon' || crops.engine_used === 'gemini_neon_edit') {
+          const og = crops.ollama_guidance || {};
+          const modelTag = og.model || document.getElementById('gemini-model-input')?.value || 'gemini-4-neon';
+          if (statusBadge) {
+            statusBadge.textContent = `Gemini Neon (${modelTag})`;
+            statusBadge.className = 'text-[10px] bg-fuchsia-100 text-fuchsia-800 px-2 py-0.5 rounded-full font-bold';
+          }
+          const gPill = `<span class="inline-block px-1.5 py-0.5 rounded bg-fuchsia-600 text-white font-bold text-[10px] mr-1">${modeLabel}</span>`;
+          const detStatus = currentAnalysis.ollama_status ? `<div class="text-fuchsia-800 font-semibold mt-0.5">${currentAnalysis.ollama_status}</div>` : '';
+          const reasonInfo = (og.reasoning && og.reasoning !== currentAnalysis.ollama_status)
+            ? `<div class="mt-0.5 text-slate-700"><b>Gemini Analysis:</b> ${og.reasoning}</div>`
+            : '';
+          typoBox.innerHTML = `<div>${gPill}</div>${detStatus}${reasonInfo}${cfgSummary}`;
+        } else if (crops.engine_mode === 'ollama' || crops.ollama_guidance) {
+          const og = crops.ollama_guidance || {};
+          const modelTag = og.model || document.getElementById('ollama-model-input')?.value || 'qwen3.8:27b';
+          if (statusBadge) {
+            statusBadge.textContent = `Ollama (${modelTag}) + OpenCV v2`;
+            statusBadge.className = 'text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full font-bold';
+          }
+          const detStatus = currentAnalysis.ollama_status ? `<div class="text-indigo-700 font-semibold mt-0.5">${currentAnalysis.ollama_status}</div>` : '';
+          const reasonInfo = (og.reasoning && og.reasoning !== currentAnalysis.ollama_status)
+            ? `<div class="mt-0.5 text-slate-700"><b>LLM Reasoning:</b> ${og.reasoning}</div>`
+            : '';
+          typoBox.innerHTML = `<div>${modePill}</div>${detStatus}${reasonInfo}${cfgSummary}`;
+        } else if (crops.engine_mode === 'yolo_segformer') {
+          if (statusBadge) {
+            statusBadge.textContent = 'YOLOv12 ROI + OpenCV v2';
+            statusBadge.className = 'text-[10px] bg-slate-200 text-slate-800 px-2 py-0.5 rounded-full font-bold';
+          }
+          typoBox.innerHTML = `<div>${modePill}<b>YOLOv12 ROI</b> (${reg.signatory_name || 'object_0.png'}) &rarr; Dual-Mode OpenCV v2.</div>${cfgSummary}`;
+        } else {
+          if (statusBadge) {
+            statusBadge.textContent = `OpenCV v2 (${modeLabel.includes('MONO') ? 'Mode B' : 'Mode A'})`;
+            statusBadge.className = 'text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold';
+          }
+          const modeDesc = modeLabel.includes('MONO')
+            ? 'Geometric Polar Ring Decomposition + Angular Gap Preservation + Inner Glyph Filtering.'
+            : 'Beer-Lambert Optical Purity + 3-Component GMM Clustering + Telea Stamp Inpainting.';
+          typoBox.innerHTML = `<div>${modePill}${modeDesc}</div>${cfgSummary}`;
+        }
+      }
+
+      // Populate Save-to-DB defaults
+      document.getElementById('save-db-name').value = (reg.signatory_name && reg.signatory_name !== 'Unknown Signatory') ? reg.signatory_name : '';
+      document.getElementById('save-db-role').value = reg.claimed_role || '';
+
+      // Sync Step 3 Questioned Dropdown & Preview
+      const qSelect = document.getElementById('questioned-sig-select');
+      qSelect.value = activeRegionId;
+      document.getElementById('cmp-questioned-img').src = crops.isolated_png_b64 || crops.clean_crop_b64 || '';
+
+      // Auto-select suggested reference in DB dropdown if available
+      if (crops.suggested_db_id) {
+        populateDatabaseDropdown(crops.suggested_db_id);
+      } else {
+        updateDbPreviewCard();
+      }
+
+      if (jumpToStep) {
+        activateTab(jumpToStep);
+      }
+      if (jumpToStep === 'tab-compare' || document.getElementById('tab-compare').classList.contains('hidden') === false) {
+        runComparison();
+      }
+    }
+
+    function updateStampDisplayImage(crops) {
+      const stampImg = document.getElementById('iso-stamp-img');
+      const stampBox = document.getElementById('iso-stamp-box');
+      const dlStamp = document.getElementById('btn-download-stamp');
+      const btnRgb = document.getElementById('btn-stamp-rgb');
+      const btnTrans = document.getElementById('btn-stamp-trans');
+      const btnBlack = document.getElementById('btn-stamp-black');
+      const btnMask = document.getElementById('btn-stamp-mask');
+      if (!stampImg) return;
+
+      [btnRgb, btnTrans, btnBlack, btnMask].forEach(b => {
+        if (b) b.className = 'px-1.5 py-0.5 rounded text-slate-600';
+      });
+
+      if (stampDisplayMode === 'transparent' && crops.stamp_transparent_b64) {
+        stampImg.src = crops.stamp_transparent_b64;
+        if (dlStamp) { dlStamp.href = crops.stamp_transparent_b64; dlStamp.download = 'stamp_transparent.png'; }
+        stampBox.className = 'h-28 checkerboard-bg rounded-lg border border-fuchsia-300 p-1 flex items-center justify-center overflow-hidden';
+        if (btnTrans) btnTrans.className = 'px-1.5 py-0.5 rounded bg-fuchsia-600 text-white';
+      } else if (stampDisplayMode === 'black' && crops.black_mask_b64) {
+        stampImg.src = crops.black_mask_b64;
+        if (dlStamp) { dlStamp.href = crops.black_mask_b64; dlStamp.download = 'black_box_mask.png'; }
+        stampBox.className = 'h-28 bg-slate-900 rounded-lg border border-slate-500 p-1 flex items-center justify-center overflow-hidden';
+        if (btnBlack) btnBlack.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-white';
+      } else if (stampDisplayMode === 'mask') {
+        stampImg.src = crops.stamp_crop_b64 || '';
+        if (dlStamp) { dlStamp.href = crops.stamp_crop_b64 || '#'; dlStamp.download = 'stamp_mask.png'; }
+        stampBox.className = 'h-28 bg-slate-900 rounded-lg border border-fuchsia-300 p-1 flex items-center justify-center overflow-hidden';
+        if (btnMask) btnMask.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-white';
+      } else {
+        const src = crops.clean_stamp_b64 || crops.raw_crop_b64 || '';
+        stampImg.src = src;
+        if (dlStamp) { dlStamp.href = src || '#'; dlStamp.download = 'stamp_white_bg.png'; }
+        stampBox.className = 'h-28 bg-white rounded-lg border border-fuchsia-300 p-1 flex items-center justify-center overflow-hidden';
+        if (btnRgb) btnRgb.className = 'px-1.5 py-0.5 rounded bg-fuchsia-600 text-white';
+      }
+    }
+
+    function updateIsoDisplayImage(crops) {
+      const mainEl = document.getElementById('iso-main-img');
+      const dlBtn = document.getElementById('btn-download-isolated');
+      const dlLabel = document.getElementById('btn-download-isolated-label');
+      const box = document.getElementById('iso-canvas-box');
+      const btnTrans = document.getElementById('btn-iso-transparent');
+      const btnWhite = document.getElementById('btn-iso-white');
+      const btnHeat = document.getElementById('btn-iso-heatmap');
+      const btnDash = document.getElementById('btn-iso-dashboard');
+      const btnOver = document.getElementById('btn-iso-overlay');
+
+      [btnTrans, btnWhite, btnHeat, btnDash, btnOver].forEach(b => {
+        if (b) b.className = 'px-2 py-1 rounded-md text-slate-600';
+      });
+
+      box.classList.remove('checkerboard-bg', 'bg-white', 'bg-slate-950', 'h-52', 'h-72');
+
+      if (isoDisplayMode === 'transparent') {
+        const src = crops.isolated_png_b64 || crops.sig_white_b64 || crops.clean_crop_b64 || '';
+        mainEl.src = src;
+        dlBtn.href = src || '#';
+        dlBtn.download = 'signature_transparent.png';
+        if (dlLabel) dlLabel.textContent = 'Download Signature PNG';
+        box.classList.add('checkerboard-bg', 'h-52');
+        if (btnTrans) btnTrans.className = 'px-2 py-1 rounded-md bg-emerald-600 text-white';
+      } else if (isoDisplayMode === 'white') {
+        const src = crops.sig_white_b64 || crops.clean_crop_b64 || crops.isolated_png_b64 || '';
+        mainEl.src = src;
+        dlBtn.href = src || '#';
+        dlBtn.download = 'signature_white_bg.png';
+        if (dlLabel) dlLabel.textContent = 'Download White BG PNG';
+        box.classList.add('bg-white', 'h-52');
+        if (btnWhite) btnWhite.className = 'px-2 py-1 rounded-md bg-slate-800 text-white';
+      } else if (isoDisplayMode === 'heatmap') {
+        const src = crops.heatmap_b64 || crops.isolated_png_b64 || '';
+        mainEl.src = src;
+        dlBtn.href = src || '#';
+        dlBtn.download = 'mode_diagnostics.png';
+        if (dlLabel) dlLabel.textContent = 'Download Diagnostics PNG';
+        box.classList.add('bg-white', 'h-52');
+        if (btnHeat) btnHeat.className = 'px-2 py-1 rounded-md bg-indigo-600 text-white';
+      } else if (isoDisplayMode === 'dashboard') {
+        const src = crops.dashboard_b64 || crops.overlay_b64 || crops.isolated_png_b64 || '';
+        mainEl.src = src;
+        dlBtn.href = src || '#';
+        dlBtn.download = 'comparison_dashboard.png';
+        if (dlLabel) dlLabel.textContent = 'Download 2x2 Dashboard';
+        box.classList.add('bg-white', 'h-72');
+        if (btnDash) btnDash.className = 'px-2 py-1 rounded-md bg-brand-600 text-white';
+      } else {
+        const src = crops.overlay_b64 || crops.isolated_png_b64 || '';
+        mainEl.src = src;
+        dlBtn.href = src || '#';
+        dlBtn.download = 'roi_detected_boxes.png';
+        if (dlLabel) dlLabel.textContent = 'Download ROI Boxes PNG';
+        box.classList.add('bg-white', 'h-52');
+        if (btnOver) btnOver.className = 'px-2 py-1 rounded-md bg-rose-600 text-white';
+      }
+    }
+
+    document.getElementById('btn-iso-transparent').addEventListener('click', () => {
+      isoDisplayMode = 'transparent';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateIsoDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-iso-white').addEventListener('click', () => {
+      isoDisplayMode = 'white';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateIsoDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-iso-heatmap').addEventListener('click', () => {
+      isoDisplayMode = 'heatmap';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateIsoDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-iso-dashboard').addEventListener('click', () => {
+      isoDisplayMode = 'dashboard';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateIsoDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-iso-overlay').addEventListener('click', () => {
+      isoDisplayMode = 'overlay';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateIsoDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-stamp-rgb').addEventListener('click', () => {
+      stampDisplayMode = 'rgb';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateStampDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-stamp-trans').addEventListener('click', () => {
+      stampDisplayMode = 'transparent';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateStampDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-stamp-black').addEventListener('click', () => {
+      stampDisplayMode = 'black';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateStampDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+    document.getElementById('btn-stamp-mask').addEventListener('click', () => {
+      stampDisplayMode = 'mask';
+      if (activeRegionId && currentImages?.crops?.[activeRegionId]) {
+        updateStampDisplayImage(currentImages.crops[activeRegionId]);
+      }
+    });
+
+    document.getElementById('btn-go-step3').addEventListener('click', () => {
+      activateTab('tab-compare');
+      runComparison();
+    });
+
+    // Save isolated signature to DB UI
+    document.getElementById('btn-toggle-save-db').addEventListener('click', () => {
+      document.getElementById('save-db-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-cancel-save-db').addEventListener('click', () => {
+      document.getElementById('save-db-panel').classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-save-db').addEventListener('click', async () => {
+      const name = document.getElementById('save-db-name').value.trim();
+      const role = document.getElementById('save-db-role').value.trim() || 'Signatory';
+      if (!name) {
+        alert('Please enter a Signatory Name before saving to database.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/signatures/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: currentAnalysis.document_id,
+            region_id: activeRegionId,
+            signatory_name: name,
+            role: role
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        databaseSignatures = data.signatures;
+        populateDatabaseDropdown(data.entry.id);
+        document.getElementById('save-db-panel').classList.add('hidden');
+        alert(`Saved "${data.entry.label}" to Signature Database!`);
+      } catch (err) {
+        alert('Error saving signature: ' + err.message);
+      }
+    });
+
+    // Upload new signature image into DB
+    document.getElementById('btn-open-upload-db').addEventListener('click', () => {
+      document.getElementById('upload-db-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-close-upload-db').addEventListener('click', () => {
+      document.getElementById('upload-db-panel').classList.add('hidden');
+    });
+    document.getElementById('upload-db-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('up-db-name').value.trim();
+      const role = document.getElementById('up-db-role').value.trim() || 'Uploaded Reference';
+      const fileEl = document.getElementById('up-db-file');
+      if (!fileEl.files.length) return;
+
+      const fd = new FormData();
+      fd.append('signatory_name', name);
+      fd.append('role', role);
+      fd.append('file', fileEl.files[0]);
+
+      try {
+        const res = await fetch('/api/signatures/db', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        databaseSignatures = data.signatures;
+        populateDatabaseDropdown(data.entry.id);
+        document.getElementById('upload-db-panel').classList.add('hidden');
+        document.getElementById('upload-db-form').reset();
+        runComparison();
+      } catch (err) {
+        alert('Upload failed: ' + err.message);
+      }
+    });
+
+    // Step 3 Comparison Logic
+    async function runComparison(scanAll = false) {
+      if (!currentAnalysis) return;
+      const qRegId = document.getElementById('questioned-sig-select').value || activeRegionId;
+      const dbSigId = scanAll ? 'ALL' : document.getElementById('db-signature-dropdown').value;
+      if (!qRegId || !dbSigId) return;
+
+      const crops = (currentImages?.crops && currentImages.crops[qRegId]) || {};
+      try {
+        const res = await fetch('/api/signatures/compare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: currentAnalysis.document_id,
+            region_id: qRegId,
+            database_signature_id: dbSigId,
+            clean_crop_b64: crops.clean_crop_b64 || ''
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        if (data.mode === 'all_database_rank') {
+          renderSingleComparison(data.best_match);
+          populateDatabaseDropdown(data.best_match.reference_id);
+          renderAllMatchesTable(data.matches);
+        } else {
+          renderSingleComparison(data.comparison);
+        }
+      } catch (err) {
+        console.error('Comparison failed:', err);
+      }
+    }
+
+    function renderSingleComparison(cmp) {
+      if (!cmp) return;
+      lastComparisonContext = cmp;
+
+      const pct = Math.round(cmp.score * 100);
+      const pill = document.getElementById('cmp-verdict-pill');
+      const bar = document.getElementById('cmp-score-bar');
+      document.getElementById('cmp-headline').textContent = `Similarity vs. ${cmp.reference_signatory} (${cmp.reference_source}): ${pct}%`;
+      document.getElementById('cmp-subline').textContent = `Calibrated Score S_ver: ${cmp.score.toFixed(3)} • Reference ID: ${cmp.reference_id}`;
+
+      if (cmp.band === 'PASS') {
+        pill.textContent = `MATCH / PASS (${pct}%)`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800';
+        bar.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
+      } else if (cmp.band === 'FAIL') {
+        pill.textContent = `MISMATCH / FAIL (${pct}%)`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-100 text-rose-800';
+        bar.className = 'h-full rounded-full transition-all duration-500 bg-rose-500';
+      } else {
+        pill.textContent = `BORDERLINE / REVIEW (${pct}%)`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-amber-100 text-amber-800';
+        bar.className = 'h-full rounded-full transition-all duration-500 bg-amber-500';
+      }
+      bar.style.width = `${pct}%`;
+
+      document.getElementById('cmp-overlay-img').src = cmp.overlay_b64 || '';
+      document.getElementById('cmp-metric-cos').textContent = `${(cmp.raw_cosine_similarity * 100).toFixed(1)}%`;
+      document.getElementById('cmp-metric-iou').textContent = `${(cmp.soft_stroke_iou * 100).toFixed(1)}%`;
+      document.getElementById('cmp-metric-dup').textContent = `${(cmp.duplicate_correlation * 100).toFixed(1)}%`;
+      document.getElementById('cmp-metric-angle').textContent = `${cmp.relative_tilt_deg}°`;
+
+      const cloneAlert = document.getElementById('cmp-clone-alert');
+      if (cmp.is_copy_suspected) {
+        cloneAlert.classList.remove('hidden');
+      } else {
+        cloneAlert.classList.add('hidden');
+      }
+    }
+
+    function renderAllMatchesTable(matches) {
+      const panel = document.getElementById('cmp-all-results-panel');
+      const list = document.getElementById('cmp-all-results-list');
+      list.innerHTML = '';
+      panel.classList.remove('hidden');
+
+      matches.forEach((m, idx) => {
+        const pct = Math.round(m.score * 100);
+        const row = document.createElement('button');
+        row.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/30 flex items-center justify-between text-xs transition';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center justify-center">${idx + 1}</span>
+            <div>
+              <div class="font-bold text-slate-800">${m.reference_signatory} <span class="text-slate-400 font-normal">(${m.reference_source})</span></div>
+              <div class="text-[10px] text-slate-500">${m.reference_role} • Pixel Corr: ${(m.duplicate_correlation * 100).toFixed(1)}%</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${
+            m.band === 'PASS' ? 'bg-emerald-100 text-emerald-800' : (m.band === 'FAIL' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')
+          }">${m.band} (${pct}%)</span>
+        `;
+        row.addEventListener('click', () => {
+          document.getElementById('db-signature-dropdown').value = m.reference_id;
+          updateDbPreviewCard();
+          renderSingleComparison(m);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('db-signature-dropdown').addEventListener('change', () => {
+      updateDbPreviewCard();
+      runComparison(false);
+    });
+    document.getElementById('questioned-sig-select').addEventListener('change', (e) => {
+      selectRegionForStep2(e.target.value);
+      runComparison(false);
+    });
+    document.getElementById('btn-scan-all-db').addEventListener('click', () => runComparison(true));
+    document.getElementById('btn-close-all-rank').addEventListener('click', () => {
+      document.getElementById('cmp-all-results-panel').classList.add('hidden');
+    });
+
+    // Render Full Dashboard Results
+    function renderResults(data) {
+      const a = data.analysis;
+      const imgs = data.images;
+
+      mainDocImage.src = imgs.annotated_b64;
+      btnAnnotated.click();
+
+      const banner = document.getElementById('verdict-banner');
+      const badge = document.getElementById('verdict-badge');
+      const iconBox = document.getElementById('verdict-icon-box');
+      const icon = document.getElementById('verdict-icon');
+
+      badge.textContent = a.verdict;
+      if (a.verdict === 'PASS') {
+        banner.className = 'rounded-2xl p-5 shadow-sm border bg-emerald-50/90 border-emerald-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full uppercase bg-emerald-500 text-white';
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-white shadow bg-emerald-600';
+        icon.className = 'fa-solid fa-circle-check';
+      } else if (a.verdict === 'FAIL') {
+        banner.className = 'rounded-2xl p-5 shadow-sm border bg-rose-50/90 border-rose-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full uppercase bg-rose-600 text-white';
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-white shadow bg-rose-600';
+        icon.className = 'fa-solid fa-triangle-exclamation';
+      } else {
+        banner.className = 'rounded-2xl p-5 shadow-sm border bg-amber-50/90 border-amber-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4';
+        badge.className = 'px-2.5 py-0.5 text-[11px] font-extrabold rounded-full uppercase bg-amber-500 text-white';
+        iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center text-xl text-white shadow bg-amber-600';
+        icon.className = 'fa-solid fa-user-shield';
+      }
+
+      const meta = a.extracted_metadata || {};
+      const pdfInfo = a.pdf_info || { is_pdf: false, page_count: 1, selected_page: 1, auto_selected: false };
+      document.getElementById('doc-title-display').textContent = meta.student_name
+        ? `${meta.student_name} ${meta.juz_memorized ? (meta.juz_memorized.includes('4') ? '(4 Juz)' : '(1 Juz)') : ''}`
+        : a.document_id;
+      const pdfMetaPart = pdfInfo.is_pdf
+        ? ` • PDF Page ${pdfInfo.selected_page}/${pdfInfo.page_count}${pdfInfo.auto_selected ? ' (Auto)' : ''}`
+        : '';
+      document.getElementById('metadata-subtitle').textContent = `Doc ID: ${a.document_id}${pdfMetaPart} • Date: ${meta.date || 'N/A'} • Doc No: ${meta.document_number || 'N/A'}`;
+
+      // Render PDF Page Picker bar when analyzing a PDF document
+      const pdfBar = document.getElementById('pdf-page-bar');
+      if (pdfBar) {
+        if (pdfInfo.is_pdf) {
+          pdfBar.classList.remove('hidden');
+          const curPg = Number(pdfInfo.selected_page || 1);
+          const totalPg = Number(pdfInfo.page_count || 1);
+          selectedPdfPage = curPg;
+          const pdfBadge = document.getElementById('pdf-page-badge');
+          if (pdfBadge) {
+            pdfBadge.textContent = `PDF • Page ${curPg} / ${totalPg}${pdfInfo.auto_selected ? ' (Auto)' : ''}`;
+          }
+          const pdfSel = document.getElementById('pdf-page-select');
+          if (pdfSel) {
+            pdfSel.innerHTML = '';
+            for (let p = 1; p <= totalPg; p++) {
+              const opt = document.createElement('option');
+              opt.value = String(p);
+              opt.textContent = `Page ${p} of ${totalPg}`;
+              if (p === curPg) opt.selected = true;
+              pdfSel.appendChild(opt);
+            }
+            pdfSel.disabled = totalPg <= 1;
+          }
+          const btnPrev = document.getElementById('btn-pdf-prev');
+          const btnNext = document.getElementById('btn-pdf-next');
+          if (btnPrev) btnPrev.disabled = curPg <= 1;
+          if (btnNext) btnNext.disabled = curPg >= totalPg;
+        } else {
+          pdfBar.classList.add('hidden');
+        }
+      }
+
+      const reasonsContainer = document.getElementById('reasons-container');
+      reasonsContainer.innerHTML = '';
+      (a.reasons || []).forEach(r => {
+        const chip = document.createElement('span');
+        chip.className = 'px-2.5 py-1 text-[10px] font-bold rounded-lg uppercase ' +
+          (r.includes('TAMPER') || r.includes('CONFLICT') || r.includes('ANOMALY')
+            ? 'bg-rose-100 text-rose-800 border border-rose-300'
+            : (r.includes('COPY') ? 'bg-purple-100 text-purple-800 border border-purple-300' : 'bg-amber-100 text-amber-800 border border-amber-300'));
+        chip.textContent = r;
+        reasonsContainer.appendChild(chip);
+      });
+
+      // Step 1: Detection Cards + Step 2 Pills + Step 3 Questioned Dropdown
+      const detContainer = document.getElementById('detection-crops-container');
+      const isoPills = document.getElementById('isolate-selector-pills');
+      const qSelect = document.getElementById('questioned-sig-select');
+      detContainer.innerHTML = '';
+      isoPills.innerHTML = '';
+      qSelect.innerHTML = '';
+
+      const sigRegions = a.regions.filter(r => r.class === 'signature');
+      const stampRegions = a.regions.filter(r => r.class === 'stamp_seal');
+      document.getElementById('det-count-badge').textContent = `${sigRegions.length} Signatures • ${stampRegions.length} Seals`;
+      document.getElementById('stepper-det-sub').textContent = `${sigRegions.length} signatures & ${stampRegions.length} seals found`;
+
+      if (sigRegions.length === 0) {
+        detContainer.innerHTML = '<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">No signatures detected on this document.</div>';
+      }
+
+      sigRegions.forEach((reg, idx) => {
+        const crops = (imgs.crops && imgs.crops[reg.region_id]) || {};
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <div class="w-28 h-16 bg-white rounded-lg border border-slate-200 p-1 flex items-center justify-center shrink-0 overflow-hidden">
+              <img src="${crops.raw_crop_b64 || ''}" class="max-h-full max-w-full object-contain">
+            </div>
+            <div>
+              <div class="font-bold text-xs text-slate-800">#${idx + 1} ${reg.claimed_role || 'Signature'}</div>
+              <div class="text-xs font-semibold text-brand-700">${reg.signatory_name || 'Unknown Signatory'}</div>
+              <div class="text-[10px] text-slate-500">BBox: [${reg.bbox.join(', ')}] • Conf: ${(reg.confidence * 100).toFixed(0)}%</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button class="btn-det-isolate text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition flex items-center gap-1" data-rid="${reg.region_id}">
+              <span>Take Signature Alone</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+        `;
+        card.querySelector('.btn-det-isolate').addEventListener('click', () => {
+          selectRegionForStep2(reg.region_id, 'tab-isolate');
+        });
+        detContainer.appendChild(card);
+
+        // Step 2 pill
+        const pill = document.createElement('button');
+        pill.className = 'iso-pill text-xs px-3 py-1.5 rounded-lg border font-medium bg-white text-slate-700 border-slate-300';
+        pill.setAttribute('data-rid', reg.region_id);
+        pill.textContent = `#${idx + 1} ${reg.signatory_name && reg.signatory_name !== 'Unknown Signatory' ? reg.signatory_name : reg.claimed_role}`;
+        pill.addEventListener('click', () => selectRegionForStep2(reg.region_id));
+        isoPills.appendChild(pill);
+
+        // Step 3 questioned dropdown
+        const qOpt = document.createElement('option');
+        qOpt.value = reg.region_id;
+        qOpt.textContent = `#${idx + 1} ${reg.claimed_role || 'Signature'} (${reg.signatory_name || 'Unknown'})`;
+        qSelect.appendChild(qOpt);
+      });
+
+      populateDatabaseDropdown();
+      if (sigRegions.length > 0) {
+        selectRegionForStep2(sigRegions[0].region_id);
+        runComparison(false);
+      }
+      syncTargetToComparisonSection();
+
+      // Tab 4: Tamper & Duplicate Detection
+      const dupContainer = document.getElementById('duplicate-metrics-container');
+      dupContainer.innerHTML = '';
+      sigRegions.forEach(reg => {
+        const d = reg.duplicate || { score: 0, is_copy_suspected: false };
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0';
+        row.innerHTML = `
+          <span class="font-medium text-slate-700">${reg.claimed_role || reg.region_id} (${reg.signatory_name || ''}):</span>
+          <div class="flex items-center gap-2">
+            <span class="font-bold ${d.score >= 0.82 ? 'text-purple-600' : 'text-slate-700'}">${(d.score * 100).toFixed(1)}% Sub-Pixel Corr</span>
+            ${d.is_copy_suspected
+              ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">COPY_SUSPECTED</span>'
+              : '<span class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">Organic Stroke</span>'}
+          </div>
+        `;
+        dupContainer.appendChild(row);
+      });
+
+      const tampContainer = document.getElementById('tamper-alerts-container');
+      tampContainer.innerHTML = '';
+      const tFindings = a.tamper_findings || [];
+      document.getElementById('tamper-count-badge').textContent = `${tFindings.length} Alerts`;
+
+      if (tFindings.length === 0) {
+        tampContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+            <i class="fa-solid fa-circle-check text-base"></i>
+            <span>No text alterations or identity metadata conflicts detected on this document.</span>
+          </div>
+        `;
+      } else {
+        tFindings.forEach(tf => {
+          const alertEl = document.createElement('div');
+          alertEl.className = 'p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex flex-col gap-1.5 mb-2.5';
+          if (tf.kind === 'metadata_conflict') {
+            alertEl.innerHTML = `
+              <div class="flex items-center gap-1.5 font-bold text-rose-700">
+                <i class="fa-solid fa-triangle-exclamation"></i> METADATA CONTRADICTION
+              </div>
+              <p class="text-[11px] text-rose-800">${tf.details.anomalies ? tf.details.anomalies[0] : 'Conflicting record detected.'}</p>
+            `;
+          } else {
+            alertEl.innerHTML = `
+              <div class="flex items-center gap-1.5 font-bold text-rose-700">
+                <i class="fa-solid fa-file-pen"></i> TEXT ALTERATION / SPLICE DETECTED
+              </div>
+              <p class="text-[11px] text-rose-800">
+                Field Text: <b>${tf.details.field_text || ''}</b><br>
+                Noise Residual Std: <b>${tf.details.noise_residual_std || ''}</b> • Edge Contrast Energy: <b>${tf.details.edge_energy ? tf.details.edge_energy.toFixed(1) : ''}</b>
+              </p>
+            `;
+          }
+          tampContainer.appendChild(alertEl);
+        });
+      }
+
+      // Reset Copilot message
+      chatHistory = [];
+      document.getElementById('chat-messages').innerHTML = `
+        <div class="flex gap-2.5 items-start">
+          <div class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs shrink-0 mt-0.5">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="bg-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-700 max-w-[85%] leading-relaxed">
+            Loaded <b>${a.document_id}</b> (${sigRegions.length} signatures detected & isolated). Use Steps 1–3 to inspect or compare against the Database Dropdown, or ask me any forensic question!
+          </div>
+        </div>
+      `;
+    }
+
+    // AI Chat Logic
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+    const btnSend = document.getElementById('btn-chat-send');
+
+    async function sendChatMessage(msgText) {
+      if (!msgText.trim()) return;
+      const uBubble = document.createElement('div');
+      uBubble.className = 'flex justify-end';
+      uBubble.innerHTML = `<div class="bg-brand-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs max-w-[85%] shadow-xs">${msgText}</div>`;
+      chatMessages.appendChild(uBubble);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const loaderBubble = document.createElement('div');
+      loaderBubble.className = 'flex gap-2.5 items-start';
+      loaderBubble.innerHTML = `
+        <div class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs shrink-0 mt-0.5"><i class="fa-solid fa-robot"></i></div>
+        <div class="bg-slate-100 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-notch fa-spin text-brand-600"></i> Thinking with Qwen 3.8:27B...
+        </div>
+      `;
+      chatMessages.appendChild(loaderBubble);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      chatInput.value = '';
+      chatInput.disabled = true;
+      btnSend.disabled = true;
+
+      try {
+        const enrichedContext = currentAnalysis ? {
+          ...currentAnalysis,
+          active_db_comparison: lastComparisonContext ? {
+            reference_signatory: lastComparisonContext.reference_signatory,
+            reference_id: lastComparisonContext.reference_id,
+            score: lastComparisonContext.score,
+            band: lastComparisonContext.band,
+            duplicate_correlation: lastComparisonContext.duplicate_correlation,
+            is_copy_suspected: lastComparisonContext.is_copy_suspected
+          } : null
+        } : null;
+
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: msgText,
+            context: enrichedContext,
+            history: chatHistory
+          })
+        });
+        const data = await res.json();
+        const reply = data.reply || 'No response from model.';
+        chatHistory.push({ role: 'user', content: msgText });
+        chatHistory.push({ role: 'assistant', content: reply });
+        loaderBubble.querySelector('.bg-slate-100').innerHTML = reply.replace(/\n/g, '<br>');
+      } catch (err) {
+        loaderBubble.querySelector('.bg-slate-100').innerHTML = `<span class="text-rose-600 font-semibold">Error: ${err.message}</span>`;
+      } finally {
+        chatInput.disabled = false;
+        btnSend.disabled = false;
+        chatInput.focus();
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendChatMessage(chatInput.value);
+    });
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => sendChatMessage(btn.textContent.trim()));
+    });
+    document.getElementById('btn-clear-chat').addEventListener('click', () => {
+      chatHistory = [];
+      chatMessages.innerHTML = '';
+    });
+
+    // =========================================================================
+    // INPUT 1: SOURCE (İMZA SİRKÜSÜ - 3 REPETITIVE SIGNATURES) CONTROLLER
+    // =========================================================================
+    let sourceSirkusuData = null;
+    let sourceSortedSigs = [];
+    let sourceSelectedSigId = null;
+    let sourceViewMode = 'transparent'; // 'transparent' | 'white' | 'raw'
+
+    const sourceDropZone = document.getElementById('source-drop-zone');
+    const sourceFileInput = document.getElementById('source-file-input');
+    const sourceLoadingBar = document.getElementById('source-loading-bar');
+    const sourceResultsPanel = document.getElementById('source-results-panel');
+    const sourceDropdownWorkspace = document.getElementById('source-dropdown-workspace');
+    const sourceEmptyAlert = document.getElementById('source-empty-alert');
+    const sourceDropdown = document.getElementById('source-signature-dropdown');
+    const sourceSortSelect = document.getElementById('source-sort-select');
+
+    sourceDropZone.addEventListener('click', () => sourceFileInput.click());
+    sourceFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        uploadSourceFiles(Array.from(e.target.files));
+        sourceFileInput.value = '';
+      }
+    });
+    sourceDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      sourceDropZone.classList.add('border-brand-600', 'bg-brand-100/60');
+    });
+    sourceDropZone.addEventListener('dragleave', () => {
+      sourceDropZone.classList.remove('border-brand-600', 'bg-brand-100/60');
+    });
+    sourceDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      sourceDropZone.classList.remove('border-brand-600', 'bg-brand-100/60');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        uploadSourceFiles(Array.from(e.dataTransfer.files));
+      }
+    });
+
+    document.getElementById('btn-go-target').addEventListener('click', () => {
+      const targetEl = document.getElementById('target-section');
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('btn-source-clear').addEventListener('click', async () => {
+      try { await fetch('/api/source/clear', { method: 'POST' }); } catch (e) {}
+      sourceSirkusuData = null;
+      sourceSortedSigs = [];
+      sourceSelectedSigId = null;
+      sourceResultsPanel.classList.add('hidden');
+      document.getElementById('btn-source-clear').classList.add('hidden');
+      document.getElementById('btn-go-target').classList.add('hidden');
+      updateWorkflowStageBadges(null);
+      syncSourceToComparisonSection();
+    });
+
+    function updateWorkflowStageBadges(data) {
+      const srcStatus = document.getElementById('stage-source-status');
+      const srcIcon = document.getElementById('stage-source-icon');
+      const srcCard = document.getElementById('stage-card-source');
+      const tgtCard = document.getElementById('stage-card-target');
+      const tgtNum = document.getElementById('stage-target-num');
+      const tgtStatus = document.getElementById('stage-target-status');
+      const tgtIcon = document.getElementById('stage-target-icon');
+      const tgtStageBadge = document.getElementById('target-stage-badge');
+      const tgtInputPill = document.getElementById('target-input-pill');
+      const tgtSection = document.getElementById('target-section');
+
+      if (data && data.total_signatures > 0) {
+        srcStatus.textContent = `Ready • ${data.total_groups} Signatories (${data.total_signatures} Signatures)`;
+        srcStatus.className = 'text-[10px] font-extrabold text-emerald-700';
+        srcIcon.className = 'fa-solid fa-circle-check text-xl text-emerald-500';
+        srcCard.className = 'glass-card border-2 border-emerald-400 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+
+        tgtCard.className = 'glass-card border-2 border-brand-500 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+        tgtNum.className = 'w-9 h-9 rounded-xl bg-brand-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs';
+        tgtStatus.textContent = `Ready for Target Document (${data.total_signatures} Source Sigs Loaded)`;
+        tgtStatus.className = 'text-[10px] font-extrabold text-brand-700';
+        tgtIcon.className = 'fa-solid fa-file-circle-check text-xl text-brand-600';
+
+        if (tgtStageBadge) {
+          tgtStageBadge.textContent = `Source Ready (${data.total_signatures} Extracted Signatures)`;
+          tgtStageBadge.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        }
+        if (tgtInputPill) {
+          tgtInputPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white';
+        }
+        if (tgtSection) {
+          tgtSection.className = 'glass-card border-2 border-emerald-300 rounded-2xl p-5 shadow-sm transition';
+        }
+      } else {
+        srcStatus.textContent = 'Waiting for İmza Sirküsü';
+        srcStatus.className = 'text-[10px] font-bold text-slate-500';
+        srcIcon.className = 'fa-solid fa-file-signature text-xl text-brand-500';
+        srcCard.className = 'glass-card border-2 border-brand-500 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+
+        tgtCard.className = 'glass-card border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+        tgtNum.className = 'w-9 h-9 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0';
+        tgtStatus.textContent = 'After Source (or run directly)';
+        tgtStatus.className = 'text-[10px] font-bold text-slate-500';
+        tgtIcon.className = 'fa-solid fa-file-circle-check text-xl text-slate-400';
+
+        if (tgtStageBadge) {
+          tgtStageBadge.textContent = 'Step 2 (Upload after Source, or run directly)';
+          tgtStageBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        }
+        if (tgtInputPill) {
+          tgtInputPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white';
+        }
+        if (tgtSection) {
+          tgtSection.className = 'glass-card border border-slate-200 rounded-2xl p-5 shadow-sm transition';
+        }
+      }
+    }
+
+    async function uploadSourceFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      sourceLoadingBar.classList.remove('hidden');
+      document.getElementById('source-loading-title').textContent =
+        `Scanning ${fileList.length} İmza Sirküsü file${fileList.length > 1 ? 's' : ''} for 3 repetitive signatures...`;
+      document.getElementById('stage-source-status').textContent = 'Extracting 3-repetitive signatures...';
+      document.getElementById('stage-source-status').className = 'text-[10px] font-extrabold text-brand-700';
+
+      const fd = new FormData();
+      fileList.forEach(f => fd.append('files', f));
+
+      try {
+        const res = await fetch('/api/source/analyze', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        renderSourceSirkusu(data);
+      } catch (err) {
+        alert('Source İmza Sirküsü error: ' + err.message);
+        updateWorkflowStageBadges(sourceSirkusuData);
+      } finally {
+        sourceLoadingBar.classList.add('hidden');
+      }
+    }
+
+    function getSortedSourceSignatures() {
+      if (!sourceSirkusuData || !sourceSirkusuData.signatures) return [];
+      const arr = [...sourceSirkusuData.signatures];
+      const mode = sourceSortSelect.value || 'name_asc';
+      if (mode === 'name_asc') {
+        arr.sort((a, b) => {
+          const cmp = (a.signatory_name || '').localeCompare(b.signatory_name || '', 'tr', { sensitivity: 'base' });
+          if (cmp !== 0) return cmp;
+          if (a.group_index !== b.group_index) return a.group_index - b.group_index;
+          return a.specimen_index - b.specimen_index;
+        });
+      } else if (mode === 'similarity_desc') {
+        arr.sort((a, b) => {
+          if (b.similarity_score !== a.similarity_score) return b.similarity_score - a.similarity_score;
+          if (a.group_index !== b.group_index) return a.group_index - b.group_index;
+          return a.specimen_index - b.specimen_index;
+        });
+      } else {
+        arr.sort((a, b) => {
+          if (a.group_index !== b.group_index) return a.group_index - b.group_index;
+          return a.specimen_index - b.specimen_index;
+        });
+      }
+      return arr;
+    }
+
+    function populateSourceDropdown(preserveId = null) {
+      sourceSortedSigs = getSortedSourceSignatures();
+      document.getElementById('source-dropdown-count').textContent = String(sourceSortedSigs.length);
+      sourceDropdown.innerHTML = '';
+
+      if (sourceSortedSigs.length === 0) {
+        syncSourceToComparisonSection();
+        return;
+      }
+
+      sourceSortedSigs.forEach((sig, idx) => {
+        const opt = document.createElement('option');
+        opt.value = sig.id;
+        const simPct = Math.round((sig.similarity_score || 0) * 100);
+        const fileShort = (sig.source_file || '').replace(/\.[^/.]+$/, '').slice(0, 26);
+        opt.textContent = `${idx + 1}. ${sig.signatory_name} - Specimen #${sig.specimen_index}/3 (P${sig.page_num}, ${simPct}% match • ${fileShort})`;
+        sourceDropdown.appendChild(opt);
+      });
+
+      const targetId = (preserveId && sourceSortedSigs.some(s => s.id === preserveId))
+        ? preserveId
+        : sourceSortedSigs[0].id;
+      sourceDropdown.value = targetId;
+      selectSourceSignature(targetId);
+      syncSourceToComparisonSection(targetId);
+    }
+
+    function selectSourceSignature(sigId) {
+      const idx = sourceSortedSigs.findIndex(s => s.id === sigId);
+      if (idx < 0) return;
+      const sig = sourceSortedSigs[idx];
+      sourceSelectedSigId = sig.id;
+      sourceDropdown.value = sig.id;
+
+      document.getElementById('btn-source-sig-prev').disabled = idx <= 0;
+      document.getElementById('btn-source-sig-next').disabled = idx >= sourceSortedSigs.length - 1;
+
+      document.getElementById('source-sel-name').textContent = sig.signatory_name || `Signatory #${sig.group_index}`;
+      const titlePart = sig.signatory_title ? ` (${sig.signatory_title})` : '';
+      document.getElementById('source-sel-meta').textContent =
+        `Specimen #${sig.specimen_index} of 3${titlePart} • ${sig.source_file} (Page ${sig.page_num})`;
+
+      updateSourceSelectedCanvas(sig);
+
+      // Metadata pills
+      const pillsEl = document.getElementById('source-sel-pills');
+      const simPct = Math.round((sig.similarity_score || 0) * 100);
+      const inkBadge = sig.ink_source === 'color'
+        ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">Color Pen Ink</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold text-[10px]">Monochrome / B&amp;W</span>';
+      pillsEl.innerHTML = `
+        ${inkBadge}
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Triplet Sim: ${simPct}%</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">Page ${sig.page_num}</span>
+      `;
+
+      // Render all 3 repetitive specimens in the right strip
+      const stripEl = document.getElementById('source-triplet-strip');
+      stripEl.innerHTML = '';
+      const groupPeers = (sourceSirkusuData.signatures || [])
+        .filter(s => s.group_id === sig.group_id)
+        .sort((a, b) => a.specimen_index - b.specimen_index);
+
+      groupPeers.forEach(peer => {
+        const isActive = peer.id === sig.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = isActive
+          ? 'p-2 rounded-xl border-2 border-brand-500 bg-white shadow-xs flex flex-col items-center gap-1.5 transition text-left ring-2 ring-brand-100'
+          : 'p-2 rounded-xl border border-slate-200 bg-white hover:border-brand-300 flex flex-col items-center gap-1.5 transition text-left';
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between text-[10px]">
+            <span class="font-extrabold ${isActive ? 'text-brand-700' : 'text-slate-600'}">Specimen #${peer.specimen_index}</span>
+            ${isActive ? '<span class="px-1.5 py-0.2 rounded bg-brand-600 text-white font-bold">Active</span>' : ''}
+          </div>
+          <div class="w-full h-24 rounded-lg checkerboard-bg border border-slate-100 p-1.5 flex items-center justify-center overflow-hidden">
+            <img src="${peer.isolated_rgba_b64 || peer.clean_white_b64 || ''}" class="max-h-full max-w-full object-contain">
+          </div>
+        `;
+        card.addEventListener('click', () => selectSourceSignature(peer.id));
+        stripEl.appendChild(card);
+      });
+
+      // Sync annotated page viewer dropdown to this signature's page if available
+      const annPages = (sourceSirkusuData && sourceSirkusuData.annotated_pages) || [];
+      const matchPgIdx = annPages.findIndex(p => p.source_file === sig.source_file && p.page_num === sig.page_num);
+      if (matchPgIdx >= 0) {
+        const pgSel = document.getElementById('source-page-select');
+        pgSel.value = String(matchPgIdx);
+        document.getElementById('source-annotated-page-img').src = annPages[matchPgIdx].annotated_b64 || '';
+      }
+    }
+
+    function updateSourceSelectedCanvas(sig) {
+      const imgEl = document.getElementById('source-selected-img');
+      const box = document.getElementById('source-sel-canvas');
+      const dl = document.getElementById('btn-source-download');
+      const btnT = document.getElementById('btn-src-view-trans');
+      const btnW = document.getElementById('btn-src-view-white');
+      const btnR = document.getElementById('btn-src-view-raw');
+
+      [btnT, btnW, btnR].forEach(b => { b.className = 'px-2 py-1 rounded-md text-slate-600'; });
+      box.classList.remove('checkerboard-bg', 'bg-white');
+
+      const safeSlug = (sig.signatory_name || 'signature').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 32);
+      if (sourceViewMode === 'white') {
+        imgEl.src = sig.clean_white_b64 || sig.isolated_rgba_b64 || '';
+        dl.href = imgEl.src || '#';
+        dl.download = `${safeSlug}_specimen_${sig.specimen_index}_white.png`;
+        box.classList.add('bg-white');
+        btnW.className = 'px-2 py-1 rounded-md bg-slate-800 text-white';
+      } else if (sourceViewMode === 'raw') {
+        imgEl.src = sig.raw_crop_b64 || sig.clean_white_b64 || '';
+        dl.href = imgEl.src || '#';
+        dl.download = `${safeSlug}_specimen_${sig.specimen_index}_raw.png`;
+        box.classList.add('bg-white');
+        btnR.className = 'px-2 py-1 rounded-md bg-amber-600 text-white';
+      } else {
+        imgEl.src = sig.isolated_rgba_b64 || sig.clean_white_b64 || '';
+        dl.href = imgEl.src || '#';
+        dl.download = `${safeSlug}_specimen_${sig.specimen_index}_transparent.png`;
+        box.classList.add('checkerboard-bg');
+        btnT.className = 'px-2 py-1 rounded-md bg-brand-600 text-white';
+      }
+    }
+
+    function renderSourceSirkusu(data) {
+      sourceSirkusuData = data;
+      sourceResultsPanel.classList.remove('hidden');
+      document.getElementById('btn-source-clear').classList.remove('hidden');
+
+      document.getElementById('source-summary-badge').textContent =
+        `${data.total_groups || 0} Signator${(data.total_groups || 0) === 1 ? 'y' : 'ies'} • ${data.total_signatures || 0} Signatures Extracted`;
+      document.getElementById('source-pages-badge').textContent =
+        `${data.total_files || 0} File${(data.total_files || 0) === 1 ? '' : 's'} • ${data.total_pages_scanned || 0} Pages Scanned`;
+
+      const chipsEl = document.getElementById('source-file-chips');
+      chipsEl.innerHTML = '';
+      (data.file_summaries || []).forEach(fs => {
+        const chip = document.createElement('span');
+        const hitStr = (fs.matched_pages && fs.matched_pages.length) ? `P${fs.matched_pages.join(',P')}` : 'No triplets';
+        chip.className = fs.signatures_found > 0
+          ? 'px-2 py-0.5 rounded-lg bg-brand-50 border border-brand-200 text-brand-800 text-[10px] font-semibold'
+          : 'px-2 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-[10px] font-semibold';
+        chip.textContent = `${fs.filename.slice(0, 28)} (${hitStr}: ${fs.signatures_found} sigs)`;
+        chipsEl.appendChild(chip);
+      });
+
+      // Populate annotated page selector
+      const annPages = data.annotated_pages || [];
+      const pgSel = document.getElementById('source-page-select');
+      pgSel.innerHTML = '';
+      annPages.forEach((ap, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${ap.source_file.slice(0, 32)} - Page ${ap.page_num}/${ap.total_pages} (${ap.group_count} triplet${ap.group_count === 1 ? '' : 's'})`;
+        pgSel.appendChild(opt);
+      });
+      if (annPages.length > 0) {
+        document.getElementById('source-annotated-page-img').src = annPages[0].annotated_b64 || '';
+      }
+
+      if ((data.total_signatures || 0) === 0) {
+        sourceEmptyAlert.classList.remove('hidden');
+        sourceDropdownWorkspace.classList.add('hidden');
+        document.getElementById('btn-go-target').classList.add('hidden');
+      } else {
+        sourceEmptyAlert.classList.add('hidden');
+        sourceDropdownWorkspace.classList.remove('hidden');
+        document.getElementById('btn-go-target').classList.remove('hidden');
+        populateSourceDropdown();
+      }
+      updateWorkflowStageBadges(data);
+    }
+
+    sourceSortSelect.addEventListener('change', () => populateSourceDropdown(sourceSelectedSigId));
+    sourceDropdown.addEventListener('change', (e) => selectSourceSignature(e.target.value));
+    document.getElementById('btn-source-sig-prev').addEventListener('click', () => {
+      const idx = sourceSortedSigs.findIndex(s => s.id === sourceSelectedSigId);
+      if (idx > 0) selectSourceSignature(sourceSortedSigs[idx - 1].id);
+    });
+    document.getElementById('btn-source-sig-next').addEventListener('click', () => {
+      const idx = sourceSortedSigs.findIndex(s => s.id === sourceSelectedSigId);
+      if (idx >= 0 && idx < sourceSortedSigs.length - 1) selectSourceSignature(sourceSortedSigs[idx + 1].id);
+    });
+    document.getElementById('btn-src-view-trans').addEventListener('click', () => {
+      sourceViewMode = 'transparent';
+      const sig = sourceSortedSigs.find(s => s.id === sourceSelectedSigId);
+      if (sig) updateSourceSelectedCanvas(sig);
+    });
+    document.getElementById('btn-src-view-white').addEventListener('click', () => {
+      sourceViewMode = 'white';
+      const sig = sourceSortedSigs.find(s => s.id === sourceSelectedSigId);
+      if (sig) updateSourceSelectedCanvas(sig);
+    });
+    document.getElementById('btn-src-view-raw').addEventListener('click', () => {
+      sourceViewMode = 'raw';
+      const sig = sourceSortedSigs.find(s => s.id === sourceSelectedSigId);
+      if (sig) updateSourceSelectedCanvas(sig);
+    });
+    document.getElementById('btn-toggle-source-page').addEventListener('click', () => {
+      const box = document.getElementById('source-page-preview-box');
+      const btn = document.getElementById('btn-toggle-source-page');
+      box.classList.toggle('hidden');
+      btn.querySelector('span').textContent = box.classList.contains('hidden') ? 'Show Annotated Page' : 'Hide Annotated Page';
+    });
+    document.getElementById('source-page-select').addEventListener('change', (e) => {
+      const annPages = (sourceSirkusuData && sourceSirkusuData.annotated_pages) || [];
+      const ap = annPages[parseInt(e.target.value, 10)];
+      if (ap) document.getElementById('source-annotated-page-img').src = ap.annotated_b64 || '';
+    });
+
+    // =========================================================================
+    // SECTION 3: TARGET vs. SOURCE SIGNATURE COMPARISON CONTROLLER
+    // =========================================================================
+    const cmpTargetSelect = document.getElementById('cmp-st-target-select');
+    const cmpTargetImg = document.getElementById('cmp-st-target-img');
+    const cmpTargetEmpty = document.getElementById('cmp-st-target-empty');
+    const cmpTargetMeta = document.getElementById('cmp-st-target-meta');
+    const cmpTargetBadge = document.getElementById('cmp-st-target-badge');
+
+    const cmpSourceDropdown = document.getElementById('cmp-st-source-dropdown');
+    const cmpSourceCount = document.getElementById('cmp-st-source-count');
+    const cmpSourceImg = document.getElementById('cmp-st-source-img');
+    const cmpSourceEmpty = document.getElementById('cmp-st-source-empty');
+    const cmpSourceMeta = document.getElementById('cmp-st-source-meta');
+
+    const btnCmpAllSources = document.getElementById('btn-cmp-all-sources');
+    const btnCmpRefresh = document.getElementById('btn-cmp-refresh');
+    const btnCmpSrcPrev = document.getElementById('btn-cmp-src-prev');
+    const btnCmpSrcNext = document.getElementById('btn-cmp-src-next');
+
+    function hasValidTargetSignature() {
+      if (!currentAnalysis || !currentImages || !currentImages.crops) return false;
+      const rid = cmpTargetSelect.value || activeRegionId;
+      return Boolean(rid && currentImages.crops[rid]);
+    }
+
+    function hasValidSourceSignature() {
+      return Boolean(sourceSortedSigs.length > 0 && cmpSourceDropdown.value);
+    }
+
+    function updateComparisonButtonsState() {
+      const ready = hasValidTargetSignature() && hasValidSourceSignature();
+      btnCmpAllSources.disabled = !ready;
+      btnCmpRefresh.disabled = !ready;
+
+      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
+      btnCmpSrcPrev.disabled = idx <= 0;
+      btnCmpSrcNext.disabled = idx < 0 || idx >= sourceSortedSigs.length - 1;
+
+      const cmpCard = document.getElementById('stage-card-compare');
+      const cmpNum = document.getElementById('stage-compare-num');
+      const cmpIcon = document.getElementById('stage-compare-icon');
+      const cmpPill = document.getElementById('cmp-section-pill');
+      const cmpSec = document.getElementById('comparison-section');
+
+      if (ready) {
+        cmpCard.className = 'cursor-pointer glass-card border-2 border-emerald-400 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+        cmpNum.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs';
+        cmpIcon.className = 'fa-solid fa-scale-balanced text-xl text-emerald-600';
+        cmpPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white';
+        cmpSec.className = 'glass-card border-2 border-emerald-300 rounded-2xl p-5 shadow-sm flex flex-col gap-4 transition';
+      } else {
+        cmpCard.className = 'cursor-pointer glass-card border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 transition';
+        cmpNum.className = 'w-9 h-9 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0';
+        cmpIcon.className = 'fa-solid fa-scale-balanced text-xl text-slate-400';
+        cmpPill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-slate-700 text-white';
+        cmpSec.className = 'glass-card border-2 border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col gap-4 transition';
+      }
+    }
+
+    function resetComparisonVerdictBox(msg) {
+      document.getElementById('cmp-st-pct').textContent = '--%';
+      document.getElementById('cmp-st-pct').className = 'text-2xl font-black text-slate-700 leading-tight';
+      document.getElementById('cmp-st-pct-badge').className = 'min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200';
+      document.getElementById('cmp-st-verdict-pill').textContent = 'Awaiting Both Signatures';
+      document.getElementById('cmp-st-verdict-pill').className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-slate-100 text-slate-600';
+      document.getElementById('cmp-st-verdict-desc').textContent = msg || 'Upload an İmza Sirküsü (Input 1) and a Target document (Input 2) to compute similarity %.';
+      document.getElementById('cmp-st-marker').classList.add('hidden');
+      document.getElementById('cmp-st-details-row').classList.add('hidden');
+      document.getElementById('cmp-st-clone-alert').classList.add('hidden');
+      document.getElementById('cmp-st-fraud-alert').classList.add('hidden');
+      document.getElementById('cmp-st-all-panel').classList.add('hidden');
+      document.getElementById('cmp-st-result-box').className = 'p-4 rounded-xl border-2 border-slate-200 bg-white shadow-xs flex flex-col gap-3.5 transition';
+      document.getElementById('stage-compare-status').textContent = 'Waiting for Source & Target';
+      document.getElementById('stage-compare-status').className = 'text-[10px] font-bold text-slate-500';
+    }
+
+    function syncTargetToComparisonSection() {
+      cmpTargetSelect.innerHTML = '';
+      if (!currentAnalysis || !currentImages) {
+        cmpTargetSelect.innerHTML = '<option value="">Upload a Target document in Input 2...</option>';
+        cmpTargetImg.classList.add('hidden');
+        cmpTargetEmpty.classList.remove('hidden');
+        cmpTargetMeta.textContent = 'Waiting for Input 2 Target...';
+        cmpTargetBadge.textContent = 'Not Uploaded';
+        cmpTargetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600';
+        updateComparisonButtonsState();
+        resetComparisonVerdictBox();
+        return;
+      }
+
+      const sigRegions = (currentAnalysis.regions || []).filter(r => r.class === 'signature');
+      if (sigRegions.length === 0) {
+        cmpTargetSelect.innerHTML = '<option value="">No signature detected in Target document</option>';
+        cmpTargetImg.classList.add('hidden');
+        cmpTargetEmpty.classList.remove('hidden');
+        cmpTargetMeta.textContent = `${currentAnalysis.document_id} - No signature detected`;
+        cmpTargetBadge.textContent = 'No Signature';
+        cmpTargetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        updateComparisonButtonsState();
+        resetComparisonVerdictBox('No signature was detected on the Target document.');
+        return;
+      }
+
+      sigRegions.forEach((reg, idx) => {
+        const opt = document.createElement('option');
+        opt.value = reg.region_id;
+        opt.textContent = `#${idx + 1} ${reg.claimed_role || 'Target Signature'} - ${currentAnalysis.document_id}`;
+        cmpTargetSelect.appendChild(opt);
+      });
+
+      const chosenId = (activeRegionId && sigRegions.some(r => r.region_id === activeRegionId))
+        ? activeRegionId
+        : sigRegions[0].region_id;
+      cmpTargetSelect.value = chosenId;
+      updateComparisonTargetPreview(chosenId);
+      updateComparisonButtonsState();
+
+      if (hasValidSourceSignature()) {
+        runSourceTargetComparison(false);
+      }
+    }
+
+    function updateComparisonTargetPreview(regionId) {
+      const crops = (currentImages && currentImages.crops && currentImages.crops[regionId]) || null;
+      if (!crops) return;
+      const src = crops.isolated_png_b64 || crops.sig_white_b64 || crops.clean_crop_b64 || '';
+      if (src) {
+        cmpTargetImg.src = src;
+        cmpTargetImg.classList.remove('hidden');
+        cmpTargetEmpty.classList.add('hidden');
+      }
+      const modeLbl = crops.mode_label || 'Isolated Signature';
+      cmpTargetMeta.textContent = `${currentAnalysis.document_id} • ${modeLbl}`;
+      cmpTargetBadge.textContent = 'Ready';
+      cmpTargetBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+    }
+
+    function syncSourceToComparisonSection(preferredId = null) {
+      cmpSourceCount.textContent = String(sourceSortedSigs.length);
+      cmpSourceDropdown.innerHTML = '';
+
+      if (sourceSortedSigs.length === 0) {
+        cmpSourceDropdown.innerHTML = '<option value="">Upload an İmza Sirküsü in Input 1...</option>';
+        cmpSourceImg.classList.add('hidden');
+        cmpSourceEmpty.classList.remove('hidden');
+        cmpSourceMeta.textContent = 'Waiting for Input 1 Source...';
+        updateComparisonButtonsState();
+        resetComparisonVerdictBox();
+        return;
+      }
+
+      const prevVal = preferredId || cmpSourceDropdown.value || sourceSelectedSigId;
+      sourceSortedSigs.forEach((sig, idx) => {
+        const opt = document.createElement('option');
+        opt.value = sig.id;
+        const simPct = Math.round((sig.similarity_score || 0) * 100);
+        const fileShort = (sig.source_file || '').replace(/\.[^/.]+$/, '').slice(0, 26);
+        opt.textContent = `${idx + 1}. ${sig.signatory_name} - Specimen #${sig.specimen_index}/3 (P${sig.page_num}, ${simPct}% • ${fileShort})`;
+        cmpSourceDropdown.appendChild(opt);
+      });
+
+      const chosenId = (prevVal && sourceSortedSigs.some(s => s.id === prevVal))
+        ? prevVal
+        : sourceSortedSigs[0].id;
+      cmpSourceDropdown.value = chosenId;
+      updateComparisonSourcePreview(chosenId);
+      updateComparisonButtonsState();
+
+      if (hasValidTargetSignature()) {
+        runSourceTargetComparison(false);
+      }
+    }
+
+    function updateComparisonSourcePreview(sigId) {
+      const sig = sourceSortedSigs.find(s => s.id === sigId);
+      if (!sig) return;
+      const src = sig.isolated_rgba_b64 || sig.clean_white_b64 || sig.raw_crop_b64 || '';
+      if (src) {
+        cmpSourceImg.src = src;
+        cmpSourceImg.classList.remove('hidden');
+        cmpSourceEmpty.classList.add('hidden');
+      }
+      const titlePart = sig.signatory_title ? ` (${sig.signatory_title})` : '';
+      cmpSourceMeta.textContent = `${sig.signatory_name}${titlePart} • Specimen #${sig.specimen_index}/3 • Page ${sig.page_num}`;
+      updateComparisonButtonsState();
+    }
+
+    async function runSourceTargetComparison(scanAll = false) {
+      if (!hasValidTargetSignature() || !hasValidSourceSignature()) return;
+
+      const targetRid = cmpTargetSelect.value || activeRegionId;
+      const sourceId = scanAll ? 'ALL' : cmpSourceDropdown.value;
+      const crops = (currentImages && currentImages.crops && currentImages.crops[targetRid]) || {};
+
+      document.getElementById('cmp-st-loading').classList.remove('hidden');
+      try {
+        const res = await fetch('/api/compare/source-target', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target_document_id: currentAnalysis.document_id,
+            target_region_id: targetRid,
+            target_isolated_b64: crops.isolated_png_b64 || '',
+            target_white_b64: crops.sig_white_b64 || '',
+            source_signature_id: sourceId
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        if (data.mode === 'all') {
+          if (data.best_match) {
+            cmpSourceDropdown.value = data.best_match.source_signature_id;
+            updateComparisonSourcePreview(data.best_match.source_signature_id);
+            renderSourceTargetVerdict(data.best_match);
+          }
+          renderAllSourceMatchesTable(data.matches || []);
+        } else {
+          renderSourceTargetVerdict(data.comparison);
+        }
+      } catch (err) {
+        console.error('Source-Target comparison error:', err);
+        document.getElementById('cmp-st-verdict-desc').textContent = 'Comparison error: ' + err.message;
+      } finally {
+        document.getElementById('cmp-st-loading').classList.add('hidden');
+      }
+    }
+
+    function renderSourceTargetVerdict(cmp) {
+      if (!cmp) return;
+      const pct = Number(cmp.similarity_pct ?? 0);
+      const pctStr = `${pct.toFixed(1)}%`;
+
+      const pctEl = document.getElementById('cmp-st-pct');
+      const pctBadge = document.getElementById('cmp-st-pct-badge');
+      const pill = document.getElementById('cmp-st-verdict-pill');
+      const desc = document.getElementById('cmp-st-verdict-desc');
+      const box = document.getElementById('cmp-st-result-box');
+      const marker = document.getElementById('cmp-st-marker');
+      const cloneAlert = document.getElementById('cmp-st-clone-alert');
+      const fraudAlert = document.getElementById('cmp-st-fraud-alert');
+      const stageStatus = document.getElementById('stage-compare-status');
+
+      pctEl.textContent = pctStr;
+      desc.textContent = cmp.description || '';
+
+      // Position live pin along the 0–100% 3-zone gauge bar
+      marker.classList.remove('hidden');
+      marker.style.left = `${Math.max(1, Math.min(99.5, pct))}%`;
+
+      cloneAlert.classList.add('hidden');
+      fraudAlert.classList.add('hidden');
+
+      if (cmp.verdict === 'COPY_PASTED') {
+        pctEl.className = 'text-2xl font-black text-purple-700 leading-tight';
+        pctBadge.className = 'min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-purple-100 border border-purple-300';
+        pill.textContent = `COPY-PASTED / CLONE (${pctStr})`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-purple-600 text-white';
+        box.className = 'p-4 rounded-xl border-2 border-purple-300 bg-purple-50/30 shadow-xs flex flex-col gap-3.5 transition';
+        cloneAlert.classList.remove('hidden');
+        stageStatus.textContent = `${pctStr} • Copy-Pasted`;
+        stageStatus.className = 'text-[10px] font-extrabold text-purple-700';
+      } else if (cmp.verdict === 'FRAUD') {
+        pctEl.className = 'text-2xl font-black text-rose-700 leading-tight';
+        pctBadge.className = 'min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-rose-100 border border-rose-300';
+        pill.textContent = `FRAUD (${pctStr})`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-600 text-white';
+        box.className = 'p-4 rounded-xl border-2 border-rose-300 bg-rose-50/30 shadow-xs flex flex-col gap-3.5 transition';
+        fraudAlert.classList.remove('hidden');
+        stageStatus.textContent = `${pctStr} • Fraud`;
+        stageStatus.className = 'text-[10px] font-extrabold text-rose-700';
+      } else {
+        pctEl.className = 'text-2xl font-black text-emerald-700 leading-tight';
+        pctBadge.className = 'min-w-[96px] text-center px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-300';
+        pill.textContent = `IDEAL GENUINE MATCH (${pctStr})`;
+        pill.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-600 text-white';
+        box.className = 'p-4 rounded-xl border-2 border-emerald-300 bg-emerald-50/30 shadow-xs flex flex-col gap-3.5 transition';
+        stageStatus.textContent = `${pctStr} • Ideal Match`;
+        stageStatus.className = 'text-[10px] font-extrabold text-emerald-700';
+      }
+
+      document.getElementById('cmp-st-details-row').classList.remove('hidden');
+      document.getElementById('cmp-st-overlay-img').src = cmp.overlay_b64 || '';
+      document.getElementById('cmp-st-m-hog').textContent = `${((cmp.hog_cosine || 0) * 100).toFixed(1)}%`;
+      document.getElementById('cmp-st-m-iou').textContent = `${((cmp.soft_stroke_iou || 0) * 100).toFixed(1)}%`;
+      document.getElementById('cmp-st-m-ecc').textContent = `${((cmp.ecc_pixel_corr || 0) * 100).toFixed(1)}%`;
+      document.getElementById('cmp-st-m-tilt').textContent = `${cmp.relative_tilt_deg ?? 0}°`;
+    }
+
+    function renderAllSourceMatchesTable(matches) {
+      const panel = document.getElementById('cmp-st-all-panel');
+      const list = document.getElementById('cmp-st-all-list');
+      list.innerHTML = '';
+      panel.classList.remove('hidden');
+
+      matches.forEach((m, idx) => {
+        const meta = m.source_meta || {};
+        const pctStr = `${Number(m.similarity_pct ?? 0).toFixed(1)}%`;
+        const pillCls = m.verdict === 'COPY_PASTED'
+          ? 'bg-purple-100 text-purple-800'
+          : (m.verdict === 'FRAUD' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
+        const pillText = m.verdict === 'COPY_PASTED'
+          ? `COPY-PASTED (${pctStr})`
+          : (m.verdict === 'FRAUD' ? `FRAUD (${pctStr})` : `IDEAL (${pctStr})`);
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-brand-400 hover:bg-brand-50/40 flex items-center justify-between gap-2 text-xs transition';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 truncate">${meta.signatory_name || 'Signatory'} <span class="text-slate-400 font-normal">• Specimen #${meta.specimen_index || 1}/3</span></div>
+              <div class="text-[10px] text-slate-500 truncate">${meta.source_file || ''} (Page ${meta.page_num || 1}) • Clone Corr: ${((m.ecc_pixel_corr || 0) * 100).toFixed(1)}%</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${pillCls}">${pillText}</span>
+        `;
+        row.addEventListener('click', () => {
+          cmpSourceDropdown.value = m.source_signature_id;
+          updateComparisonSourcePreview(m.source_signature_id);
+          renderSourceTargetVerdict(m);
+        });
+        list.appendChild(row);
+      });
+    }
+
+    cmpTargetSelect.addEventListener('change', (e) => {
+      updateComparisonTargetPreview(e.target.value);
+      updateComparisonButtonsState();
+      if (hasValidSourceSignature()) runSourceTargetComparison(false);
+    });
+    cmpSourceDropdown.addEventListener('change', (e) => {
+      updateComparisonSourcePreview(e.target.value);
+      if (hasValidTargetSignature()) runSourceTargetComparison(false);
+    });
+    btnCmpSrcPrev.addEventListener('click', () => {
+      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
+      if (idx > 0) {
+        cmpSourceDropdown.value = sourceSortedSigs[idx - 1].id;
+        updateComparisonSourcePreview(cmpSourceDropdown.value);
+        if (hasValidTargetSignature()) runSourceTargetComparison(false);
+      }
+    });
+    btnCmpSrcNext.addEventListener('click', () => {
+      const idx = sourceSortedSigs.findIndex(s => s.id === cmpSourceDropdown.value);
+      if (idx >= 0 && idx < sourceSortedSigs.length - 1) {
+        cmpSourceDropdown.value = sourceSortedSigs[idx + 1].id;
+        updateComparisonSourcePreview(cmpSourceDropdown.value);
+        if (hasValidTargetSignature()) runSourceTargetComparison(false);
+      }
+    });
+    btnCmpRefresh.addEventListener('click', () => runSourceTargetComparison(false));
+    btnCmpAllSources.addEventListener('click', () => runSourceTargetComparison(true));
+    document.getElementById('btn-cmp-st-close-all').addEventListener('click', () => {
+      document.getElementById('cmp-st-all-panel').classList.add('hidden');
+    });
+
+    // Initialize database on start (keep both Source and Target inputs clean for user upload)
+    async function initApp() {
+      try {
+        const dbRes = await fetch('/api/signatures/db');
+        const dbData = await dbRes.json();
+        if (dbData.signatures) {
+          databaseSignatures = dbData.signatures;
+          populateDatabaseDropdown();
+        }
+      } catch (e) {}
+    }
+    initApp();
+  </script>
+</body>
+</html>

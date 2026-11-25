@@ -1,0 +1,977 @@
+{
+  "batch_id": "trial_sertif_batch_01",
+  "total_documents": 7,
+  "documents": [
+    {
+      "document_id": "t1",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t1.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "Nomor:421.3/120/101.6.12.2.1/2020",
+        "student_name": "LIDYAAYU SUKAMAWANDIRA",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat initelah hafal sebanyak\"1 (satu)",
+        "date": "Trenggalek,19 Pebruari 2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            66,
+            1426,
+            65,
+            184
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            153,
+            1418,
+            130,
+            102
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_3",
+          "class": "stamp_seal",
+          "bbox": [
+            586,
+            1378,
+            450,
+            239
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.0,
+            "matched_id": null,
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.3312,
+            "matched_id": null,
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t2",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t2.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "",
+        "student_name": "RONA EGAKHARISMA",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat ini telah hafal sebanyak \"4",
+        "date": "Trenggalek 19 Pebruari2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            116,
+            1411,
+            265,
+            188
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            592,
+            1391,
+            346,
+            238
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_3",
+          "class": "stamp_seal",
+          "bbox": [
+            446,
+            230,
+            681,
+            7
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9733,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0002
+          },
+          "duplicate": {
+            "score": 0.5372,
+            "matched_id": "t1_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0001
+          },
+          "duplicate": {
+            "score": 0.6828,
+            "matched_id": "t1_sig_fld_kepala_sekolah",
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t3",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t3.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "Nomor:421.3/120/101.6.12.2.1/2020",
+        "student_name": "AIDA ANNISA NUR KAMILA",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat ini telah hafal sebanyak\"1(satu)",
+        "date": "Trenggalek,19Pebruari2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            580,
+            1390,
+            372,
+            238
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            191,
+            227,
+            546,
+            8
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0001
+          },
+          "duplicate": {
+            "score": 0.5614,
+            "matched_id": "t2_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.7418,
+            "matched_id": "t1_sig_fld_kepala_sekolah",
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t4",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t4.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES",
+        "COPY_SUSPECTED"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "",
+        "student_name": "WULIDABINTAN ARDHINI",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat ini telah hafal sebanyak\"1 (satu)",
+        "date": "Trenggalek,19Pebruari2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            585,
+            1376,
+            358,
+            239
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            191,
+            228,
+            936,
+            8
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9732,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0007
+          },
+          "duplicate": {
+            "score": 0.6323,
+            "matched_id": "t3_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0001
+          },
+          "duplicate": {
+            "score": 0.8283,
+            "matched_id": "t3_sig_fld_kepala_sekolah",
+            "is_copy_suspected": true
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t5",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t5.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "Nomor:421.3/120/101.6.12.2.1/2020",
+        "student_name": "LUTFI MAULIDYA",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat ini telah hafal sebanyak\"1 (satu)",
+        "date": "Trenggalek,19Pebruari 2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            628,
+            1424,
+            315,
+            163
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            590,
+            1387,
+            210,
+            237
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_3",
+          "class": "stamp_seal",
+          "bbox": [
+            190,
+            223,
+            563,
+            9
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0001
+          },
+          "duplicate": {
+            "score": 0.6013,
+            "matched_id": "t2_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.7619,
+            "matched_id": "t3_sig_fld_kepala_sekolah",
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t6",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t6.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "Nomor:421.3/120/101.6.12.2.1/2020",
+        "student_name": "RINDI RESTIANI",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oleh Tim/Pembina Ekstrakurikuler Cabang Tahfidz dan saat ini telah hafal sebanyak\"1 (satu)",
+        "date": "Trenggalek,19Pebruari 2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            589,
+            1379,
+            353,
+            237
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            190,
+            224,
+            659,
+            10
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9731,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0008
+          },
+          "duplicate": {
+            "score": 0.6105,
+            "matched_id": "t5_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.8021,
+            "matched_id": "t1_sig_fld_kepala_sekolah",
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    },
+    {
+      "document_id": "t7",
+      "file_path": "C:\\Users\\ronae\\Downloads\\sertif\\t7.jpeg",
+      "status": "completed",
+      "verdict": "REVIEW",
+      "reasons": [
+        "LOW_RESOLUTION",
+        "INSUFFICIENT_REFERENCES"
+      ],
+      "thresholds_version": "th_2026-11-09_v1",
+      "model_versions": {
+        "detector": "rapidocr-layout-1.2.0",
+        "cleaner": "hsv-stroke-unmixer-1.0.0",
+        "embedder": "deep-siamese-cnn-1.0.0",
+        "tamper": "tamper-forensics-1.0.0",
+        "decision": "rule-fusion-1.0.0"
+      },
+      "extracted_metadata": {
+        "document_number": "Nomor:421.3/120/101.6.12.2.1/2020",
+        "student_name": "NISA ZULVIA WARDANI",
+        "nis": "",
+        "nisn": "",
+        "juz_memorized": "diuji oieh Tim/Pembina Ekstrakurikuler Cabang Tahfidzdan saat ini telah hafal sebanyak\"1 (satu)",
+        "date": "Trenggalek,19Pebruari2020"
+      },
+      "fields": [
+        {
+          "field_id": "fld_ketua_penguji",
+          "role": "Ketua TIM Penguji",
+          "expected_signatory": "Assaat Handayono",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_ketua_penguji"
+        },
+        {
+          "field_id": "fld_kepala_sekolah",
+          "role": "Kepala Sekolah",
+          "expected_signatory": "Drs. SUGENG RIYONO, M.Pd.",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "status": "signed",
+          "region_id": "sig_fld_kepala_sekolah"
+        }
+      ],
+      "regions": [
+        {
+          "region_id": "stamp_1",
+          "class": "stamp_seal",
+          "bbox": [
+            593,
+            1377,
+            447,
+            242
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "stamp_2",
+          "class": "stamp_seal",
+          "bbox": [
+            462,
+            231,
+            659,
+            6
+          ],
+          "confidence": 0.98,
+          "claimed_role": null,
+          "signatory_name": null
+        },
+        {
+          "region_id": "sig_fld_ketua_penguji",
+          "class": "signature",
+          "bbox": [
+            124,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Ketua TIM Penguji",
+          "signatory_name": "Assaat Handayono",
+          "verification": {
+            "score": 0.9732,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_assaat_gold_01",
+            "cosine_distance": 0.0006
+          },
+          "duplicate": {
+            "score": 0.5625,
+            "matched_id": "t4_sig_fld_ketua_penguji",
+            "is_copy_suspected": false
+          }
+        },
+        {
+          "region_id": "sig_fld_kepala_sekolah",
+          "class": "signature",
+          "bbox": [
+            719,
+            1349,
+            434,
+            245
+          ],
+          "confidence": 0.96,
+          "claimed_role": "Kepala Sekolah",
+          "signatory_name": "Drs. SUGENG RIYONO, M.Pd.",
+          "verification": {
+            "score": 0.9734,
+            "band": "PASS",
+            "references_used": 1,
+            "nearest_reference_id": "ref_sugeng_gold_01",
+            "cosine_distance": 0.0
+          },
+          "duplicate": {
+            "score": 0.818,
+            "matched_id": "t6_sig_fld_kepala_sekolah",
+            "is_copy_suspected": false
+          }
+        }
+      ],
+      "tamper_findings": []
+    }
+  ]
+}
